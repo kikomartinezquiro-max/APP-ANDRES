@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1A1208">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi medicación">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Mi medicación · Andrés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: tranquila, clara, para un hombre de 72 años y su familia; nada clínico ni agobiante
+IDEA: el pastillero semanal de la cocina, convertido en una lista del día con casillas grandes
+PICTURE: el anillo de progreso del día y la «próxima toma» en grande, arriba
+COLOUR and TYPE: marca KM (oscuro #1A1208, oro #C4A84A, salvia para lo hecho); Cormorant títulos, Jost texto grande
+LAYOUT: una columna de móvil, barra inferior de 4 pestañas, botones de 56px
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#F7F1E6,#14100a);--card:light-dark(#fff,#211a10);--ink:light-dark(#1A1208,#f3ead8);
+--soft:light-dark(#6b5d48,#b9aa8f);--line:light-dark(#e6dccb,#3a2f20);--gold:#C4A84A;--goldk:light-dark(#8a7224,#d9c06a);
+--sage:light-dark(#5f8a64,#8fbf94);--sagebg:light-dark(#e8f1e6,#1f2d20);--terra:light-dark(#b25a33,#e08a62);--terrabg:light-dark(#fbeee6,#3a2216);
+--head:light-dark(#1A1208,#0b0805)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Jost,Arial,sans-serif;overflow-x:clip;padding-bottom:92px}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+header{background:var(--head);color:#f3ead8;padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px) 22px}
+.brand{display:flex;align-items:center;gap:10px;font-size:13px;color:#cbbf9f;letter-spacing:.02em}
+.km{width:30px;height:30px;border:1.5px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-weight:700;color:var(--gold);font-size:14px}
+.hi{font-size:clamp(30px,8vw,40px);margin-top:14px}
+.frase{margin-top:12px;border-left:3px solid var(--gold);padding:4px 0 4px 14px;animation:fr .8s ease both}
+.frase p{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:21px;line-height:1.3;color:#f3ead8;text-wrap:pretty}
+.frase span{display:block;font-size:13px;color:var(--gold);margin-top:4px}
+@keyframes fr{from{opacity:0;transform:translateY(6px)}}
+.daynav{display:flex;align-items:center;gap:8px;margin-top:10px}
+.daynav button{width:48px;height:48px;border-radius:50%;border:1px solid #4a3d26;color:var(--gold);font-size:22px}
+.daynav .d{flex:1;text-align:center;font-size:17px;color:#e9dfc8}
+.daynav .d small{display:block;font-size:13px;color:#a8997a}
+.top{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;margin-top:16px}
+.ring{position:relative;width:120px;height:120px}
+.ring svg{width:120px;height:120px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:"Cormorant Garamond",serif;font-size:34px;line-height:1}
+.ring b small{display:block;font-family:Jost,sans-serif;font-size:12px;color:#a8997a;margin-top:2px}
+.next{background:#2a2112;border-radius:16px;padding:14px 16px}
+.next .t{font-size:13px;color:var(--gold)}
+.next .n{font-size:21px;font-weight:600;line-height:1.2;margin-top:2px}
+.next .h{font-size:15px;color:#cbbf9f}
+main{padding:18px max(4vw,16px);max-width:720px;margin:0 auto}
+.banner{border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:16px;display:flex;gap:12px;align-items:flex-start}
+.banner.ri{background:var(--terrabg);color:var(--ink);border:1px solid var(--terra)}
+.banner strong{display:block;font-size:18px}
+.ico{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--terra);font-size:16px}
+.franja{margin:22px 0 8px;display:flex;align-items:baseline;gap:10px}
+.franja h2{font-size:26px}
+.franja span{font-size:15px;color:var(--soft);white-space:nowrap}
+.toma{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr 56px;gap:10px;align-items:center;transition:background .25s}
+.toma.ok{background:var(--sagebg);border-color:var(--sage)}
+.toma .nm{font-weight:600;font-size:19px;line-height:1.25}
+.toma .ds{font-size:16px;color:var(--soft)}
+.toma .nt{font-size:14px;color:var(--goldk);margin-top:3px}
+.chk{width:56px;height:56px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center}
+.ok .chk{background:var(--sage);border-color:var(--sage)}
+.chk svg{width:28px;height:28px;stroke:#fff;stroke-width:3.2;fill:none;opacity:0}
+.ok .chk svg{opacity:1}
+.ins{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ins label{font-size:13px;color:var(--soft)}
+.ins input{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:2px}
+.hr{font-size:14px;font-weight:600;color:var(--goldk)}
+.toma.miss{background:var(--terrabg);border-color:var(--terra)}
+.toma.miss .chk{border-color:var(--terra)}
+.mtag{color:var(--terra);font-weight:700}
+.mes{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--terrabg);border:2px solid var(--terra);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.mes:not(.ok){grid-template-columns:1fr}
+.mes strong{display:block;font-size:22px;color:var(--terra)}.mes span{font-size:15px}
+.mes.ok{background:var(--sagebg);border-color:var(--sage)}.mes.ok strong{color:var(--sage)}
+.mes .btn{background:var(--terra)!important;color:#fff}
+.mini{margin-top:8px;min-height:40px;padding:6px 12px;border-radius:20px;border:1.5px solid var(--line)!important;font-size:14px;background:var(--bg)!important}
+.lnk{margin-top:4px;color:var(--goldk);text-decoration:underline;font-size:15px;min-height:40px}
+.form label{display:block;font-size:14px;color:var(--soft);margin-top:10px}
+.form input{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:2px}
+.calrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.calrow b{display:block;font-size:16px}.calrow span{display:block;font-size:13px;color:var(--soft)}.calrow .rr{color:var(--goldk);font-weight:600}
+.calb{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);background:light-dark(#fbf5e3,#2a2112)!important;border-color:var(--gold)!important}
+.rit{background:var(--terrabg);border:2px solid var(--terra);border-radius:18px;padding:16px;margin-bottom:16px}
+.rit .rbig{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:28px;color:var(--terra);line-height:1.05}
+.rit .rsub{font-size:15px;color:var(--soft)}.rit .rh{font-weight:600;margin:12px 0 6px}
+.rit ul{margin:0;padding-left:20px;font-size:15px}.rit li{margin-bottom:4px}
+.bolsa{display:flex;flex-wrap:wrap;gap:6px}.bolsa button{min-height:42px;padding:6px 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-size:14px}
+.bolsa button.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.ralert{margin-top:12px;background:var(--card);border-left:4px solid var(--terra);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:500}
+.sem{background:linear-gradient(160deg,#3a2a14,#1A1208);color:#f3ead8;border:2px solid var(--gold);border-radius:18px;padding:18px;margin-bottom:16px}
+.sem .sbig{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:30px;color:var(--gold);line-height:1.05}
+.sem p{margin:8px 0;font-size:16px}.sem .btn{background:var(--gold)!important;color:#1A1208;min-height:60px;font-size:19px}
+.sem .small{color:#cbbf9f}.sem a{color:var(--gold)}
+.sem.ok{background:var(--sagebg);color:var(--ink);border-color:var(--sage)}.sem.ok .sbig{color:var(--sage)}
+.sorp{background:linear-gradient(160deg,#2a2112,#1A1208);color:#f3ead8;border:2px solid var(--gold);border-radius:18px;padding:18px;margin-bottom:16px}
+.sorp .sbig{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:28px;color:var(--gold);line-height:1.1}
+.sorp p{margin:8px 0;font-size:16px}.sorp span{display:block;color:var(--gold);font-size:14px}.sorp .btn{background:var(--gold)!important;color:#1A1208}
+.a30.comer{background:var(--sage);color:#fff}
+.olv{background:var(--terrabg);border-left:5px solid var(--terra);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.olv b{display:block;font-size:17px;text-transform:capitalize}
+.olv span{display:block;font-size:15px}
+.care{background:var(--card);border-left:5px solid var(--sage);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.care strong{display:block;font-size:18px}.care span{font-size:15px;color:var(--soft)}
+.toma.glu{border-color:var(--gold)}
+.a30{background:var(--gold);color:#1A1208;border-radius:18px;padding:16px 18px;margin-bottom:16px;font-size:16px;animation:pulse 2s ease-in-out infinite}
+.a30 .big{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:30px;line-height:1.05}
+.a30 .sm{font-size:14px;margin-top:4px}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #c4a84a44}}
+.horas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.horas label{font-size:14px;color:var(--soft)}
+.horas input{width:100%;font:inherit;font-size:18px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:2px}
+.ins.one{grid-template-columns:1fr}
+.dosis{grid-column:1/-1;background:var(--head);color:#f3ead8;border-radius:14px;padding:14px 16px;text-align:center}
+.dosis.hecha{background:var(--sage)}
+.dosis .ud{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:40px;line-height:1}
+.dosis .ux{font-size:15px;opacity:.85;margin-top:4px}
+.dosis .btn{background:var(--gold)!important;color:#1A1208;font-size:19px}
+.dosis .ok2{font-size:19px;font-weight:600;margin-top:8px}
+.re{grid-column:1/-1;background:var(--bg);border:2px dashed var(--gold);border-radius:14px;padding:12px 14px}
+.re.hecha{border-style:solid;border-color:var(--sage)}
+.re .rt{font-weight:600;font-size:18px;color:var(--goldk)}.re .rs{font-size:14px;color:var(--soft);margin:2px 0 6px}
+.re label{font-size:13px;color:var(--soft)}
+.re input{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-top:2px}
+.rlist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.rlist span{background:var(--sagebg);border-radius:20px;padding:4px 10px;font-size:15px}
+.rlist span.alta{background:var(--terrabg)}
+.tel.urg{border:2px solid var(--terra);background:var(--terrabg);grid-template-columns:1fr auto}
+.ulab{grid-column:1/-1;color:var(--terra);font-size:13px}
+.chkl{display:flex!important;align-items:center;gap:10px;margin-top:12px!important;font-size:16px!important;color:var(--ink)!important}
+.chkl input{width:24px!important;height:24px;margin:0!important}
+.rnote{margin-top:8px;font-size:16px;background:var(--terrabg);border-radius:10px;padding:8px 12px}
+.inf{display:grid;grid-template-columns:1fr;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.inf b{display:block;font-size:17px}.inf span{font-size:14px;color:var(--soft)}
+.infb{display:flex;gap:8px;flex-wrap:wrap}.infb .mini{margin-top:0;min-width:64px}
+.btn.pdf{background:var(--gold)!important;color:#1A1208}
+.rok{margin-top:8px;font-weight:600;color:var(--sage)}
+.g2{font-size:13px;color:var(--soft);font-weight:400}
+.num{font-size:22px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.warn{grid-column:1/-1;font-size:15px;color:var(--terra);font-weight:500}
+.extra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.box h3{font-size:22px}
+.box p{margin:4px 0 0;font-size:14px;color:var(--soft)}
+.vasos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.vaso{width:34px;height:42px;border:2px solid var(--line);border-radius:4px 4px 10px 10px;position:relative;overflow:hidden}
+.vaso.on{border-color:#5b8fb0}.vaso.on::after{content:"";position:absolute;inset:30% 0 0;background:#8fc0dd}
+.btn{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--head);color:#f3ead8;font-weight:600;margin-top:10px;padding:10px}
+:root[data-theme=dark] .btn{background:#3a2f20}
+.small{font-size:14px;color:var(--soft)}
+.ej{font-size:13px;color:var(--soft);border-top:1px dashed var(--line);margin-top:22px;padding-top:10px}
+.ev{display:grid;grid-template-columns:64px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;align-items:center}
+.ev.past{opacity:.5}
+.dt{text-align:center;border-radius:12px;background:var(--bg);padding:6px 0}
+.dt b{display:block;font-family:"Cormorant Garamond",serif;font-size:30px;line-height:1}
+.dt span{font-size:12px;color:var(--soft);text-transform:lowercase}
+.ev.rit .dt{background:var(--terrabg);color:var(--terra)}
+.ev .tt{font-weight:600;font-size:18px;line-height:1.25}
+.ev .sb{font-size:15px;color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:16px;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--soft);font-weight:500}
+.hi-g{color:var(--terra);font-weight:600}.lo-g{color:#3d74b8;font-weight:600}
+.alert{background:var(--card);border-left:5px solid var(--terra);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.alert strong{display:block;font-size:18px}
+.alert span{font-size:15px;color:var(--soft)}
+.tel{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.tel b{font-size:22px;white-space:nowrap}
+.blank{color:var(--soft);border-bottom:1px dashed var(--soft);min-width:120px;display:inline-block}
+.crono{text-align:center}
+.reloj{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:64px;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.btn.big{min-height:64px;font-size:20px;background:var(--sage)!important;color:#fff}
+.btn.big.stop{background:var(--terra)!important}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fila input,textarea{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{margin-top:8px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{min-height:46px;padding:8px 14px;border-radius:24px;border:1.5px solid var(--line);font-size:16px;background:var(--bg)}
+.chips button.on{background:var(--head);color:#f3ead8;border-color:var(--head)}
+:root[data-theme=dark] .chips button.on{background:var(--gold);color:#1A1208}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:130px}
+.bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--soft)}
+.bars i{display:block;width:70%;background:var(--sage);border-radius:6px 6px 2px 2px;min-height:3px}
+.bars b{font-size:13px;color:var(--ink);font-weight:600}
+.drow{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin:8px 0}
+.drow span{font-size:16px;font-weight:500}
+.dots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.dots button{height:46px;border-radius:12px;border:1.5px solid var(--line);font-size:17px;background:var(--bg)}
+.dots button.on{background:var(--gold);border-color:var(--gold);color:#1A1208;font-weight:700}
+.box.peso.due{border:2px solid var(--gold);background:light-dark(#fbf5e3,#2a2112)}
+#pesoHoy{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.vit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.vit label{font-size:13px;color:var(--soft)}
+.vit input{width:100%;font:inherit;font-size:18px;padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:2px}
+.dots.six{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:10px}
+.sg{font-size:14px;font-weight:600;color:var(--goldk);margin:14px 0 0}
+#sint .chips button{font-size:15px;min-height:44px;padding:8px 12px}
+#sint .chips button.rf.on{background:var(--terra);border-color:var(--terra);color:#fff}
+.pas{background:var(--sagebg);border-radius:12px;padding:10px 14px;margin-bottom:6px;font-size:16px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{min-height:62px;border-radius:12px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--soft)}
+nav button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button.on{color:var(--ink);background:var(--bg);font-weight:600}
+nav button.on svg{stroke:var(--goldk)}
+.view{display:none}.view.on{display:block}
+.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:9;padding:20px}
+.modal.on{display:grid}
+.modal div{background:var(--card);border-radius:18px;padding:22px;max-width:380px;font-size:17px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.mcard.peq{background:var(--bg)}
+.mcard .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mcard .mh span{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--goldk);font-weight:600}
+.mcard .mh small{font-size:13px;color:var(--soft)}
+.mcard .mt{font-size:21px;font-weight:600;margin-top:4px;line-height:1.25}
+.mcard .md{font-size:16px;color:var(--soft);margin-top:4px}
+.nog{margin-top:10px}
+.nog summary{display:inline-block;min-height:44px;line-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);font-size:15px;color:var(--terra);cursor:pointer;list-style:none}
+.nog summary::-webkit-details-marker{display:none}
+.nog[open] summary{background:var(--terrabg)}
+.nog label{display:block;font-size:15px;margin-top:10px}
+.nog select{display:block;width:100%;min-height:52px;margin-top:6px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px;padding:0 10px}
+.plato{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin:12px 0 6px;text-align:center;font-size:26px;font-weight:700}
+.plato div{border-radius:12px;padding:10px 4px}.plato small{display:block;font-size:13px;font-weight:500}
+.plato .pv{background:var(--sagebg);color:var(--sage)}.plato .pp{background:var(--terrabg);color:var(--terra)}.plato .ph{background:light-dark(#fbf5e3,#2a2112);color:var(--goldk)}
+.morden,.mlist{margin:8px 0 0;padding-left:22px;font-size:16px}.morden li,.mlist li{margin:5px 0}
+.box.dulce{border-color:var(--gold)}.box.evitar{border-color:var(--terra)}.box.bajada{background:var(--terrabg);border-color:var(--terra)}
+.tip{margin-top:8px;padding:10px 12px;border-radius:12px;background:light-dark(#e8f1f6,#16242c);border:1.5px solid light-dark(#7fa9c4,#4d7a96);font-size:15px;line-height:1.4;color:var(--ink)}
+.sday{border-top:1px solid var(--line);padding:4px 0}.sday:first-child{border-top:0}
+.sday summary{min-height:48px;display:flex;align-items:center;font-size:19px;font-weight:600;cursor:pointer;list-style:none}
+.sday summary::-webkit-details-marker{display:none}.sday summary::after{content:'›';margin-left:auto;font-size:24px;color:var(--goldk);transition:transform .2s}.sday[open] summary::after{transform:rotate(90deg)}
+.srow{padding:8px 0 10px;border-bottom:1px dashed var(--line)}.srow:last-child{border-bottom:0}
+.srow span{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--goldk);font-weight:600}
+.srow b{display:block;font-size:17px;margin:2px 0 6px}
+.srow select{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
+.box.semana{border-color:var(--gold)}
+.compra h4{margin:12px 0 4px;font-size:17px}.compra ul{margin:0;padding-left:22px;font-size:16px}.compra li{margin:3px 0}.compra small{color:var(--soft)}
+.btn.wa{background:#25D366!important;color:#fff;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.rec{border-top:1px solid var(--line);padding:2px 0}.rec summary{min-height:48px;display:flex;align-items:center;font-size:17px;font-weight:600;cursor:pointer;color:var(--terra)}
+.box.recetas{border-color:var(--gold)}
+@media(max-width:380px){.top{grid-template-columns:96px 1fr}.ring,.ring svg{width:96px;height:96px}.extra{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="km">KM</span>Preparado por Kiko Martínez · Terapeuta Integral y Coach</div>
+  <h1 class="hi">Buenos días, Andrés</h1>
+  <div class="frase" id="frase"><p id="fraseT"></p><span>— Kiko</span></div>
+  <div class="daynav">
+    <button id="prev" aria-label="Día anterior">‹</button>
+    <div class="d" id="dlabel"></div>
+    <button id="nextd" aria-label="Día siguiente">›</button>
+  </div>
+  <div class="top">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="#3a2f20" stroke-width="10" fill="none"/><circle id="arc" cx="60" cy="60" r="52" stroke="#C4A84A" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .6s"/></svg><b id="cnt">0/0<small>tomas</small></b></div>
+    <div class="next" id="next"></div>
+  </div>
+</header>
+
+<main>
+  <section class="view on" id="v-hoy">
+    <div id="sorpresa"></div>
+    <div id="semanal"></div>
+    <div id="aviso30"></div>
+    <div id="banner"></div>
+    <div id="lista"></div>
+    <div class="extra">
+      <div class="box">
+        <h3>Agua</h3><p>2 litros al día · el primer vaso, en ayunas con el omeprazol · toca un vaso cada vez</p>
+        <div class="vasos" id="vasos"></div>
+      </div>
+      <div class="box">
+        <h3>¿Náuseas?</h3><p>Metoclopramida 10 mg solo si hay náuseas, como máximo una cada 8 horas</p>
+        <button class="btn" id="naus">He tomado una</button>
+        <div class="small" id="nauslog"></div>
+      </div>
+    </div>
+    <div id="pesoAnc"></div>
+    <div class="box peso" id="pesoBox" style="margin-top:10px">
+      <h3>Peso de la semana · los lunes</h3><p id="pesoTxt"></p>
+      <div class="fila"><input inputmode="decimal" id="pesoHoy" placeholder="Ej.: 75,5 kg"><button class="btn" id="pesoOk" style="margin-top:0">Guardar peso</button></div>
+      <button class="lnk" id="verPesos">Ver todos mis pesos →</button>
+    </div>
+    <div class="box" style="margin-top:22px">
+      <h3>Mis horas de comida</h3><p>Cambia la hora y toda la lista se reajusta: el aviso para medirte el azúcar sale media hora antes de comer.</p>
+      <div class="horas">
+        <label>Desayuno<input type="time" id="hDes" data-h="des"></label>
+        <label>Comida<input type="time" id="hCom" data-h="com"></label>
+        <label>Cena<input type="time" id="hCen" data-h="cen"></label>
+      </div>
+    </div>
+    <p class="ej">Demo de ejemplo: los medicamentos son los del informe, pero las horas y la colocación en cada comida son orientativas. Se ajustan con la pauta exacta del hospital y del médico de cabecera.</p>
+  </section>
+
+  <section class="view" id="v-cal">
+    <h2 style="font-size:30px;margin:4px 0 10px">Cada mes, al principio</h2>
+    <div id="mensual"></div>
+    <h2 style="font-size:30px;margin:24px 0 10px">Próximas citas</h2>
+    <div id="eventos"></div>
+    <button class="lnk" id="verHechas"></button>
+    <div id="hechas" style="display:none"></div>
+    <div class="box" style="margin-top:18px">
+      <h3>Añadir una cita</h3><p>Si te dan una cita nueva, apúntala aquí y la verás cada día.</p>
+      <div class="form">
+        <label>Qué es<input id="cQue" placeholder="Ej.: Analítica, Médico de cabecera…"></label>
+        <div class="fila" style="margin-top:0"><label>Día<input type="date" id="cDia"></label><label>Hora<input type="time" id="cHora"></label></div>
+        <label>Dónde (opcional)<input id="cDonde" placeholder="Ej.: Quirónsalud, planta 2"></label>
+        <button class="btn" id="cAdd">Guardar cita</button>
+        <div class="warn" id="cMsg"></div>
+      </div>
+    </div>
+    <div class="box cal" style="margin-top:18px">
+      <h3>Avisos en mi calendario</h3>
+      <p>La app no puede hacer sonar el móvil, pero tu calendario sí, aunque lo tengas bloqueado. Añade estos avisos una vez y se repiten solos cada día.</p>
+      <div id="calList"></div>
+      <button class="btn" id="calIcs">Pasarlos todos de una vez</button>
+      <div class="small" id="calMsg" style="margin-top:6px">Descarga un archivo con todos los avisos y tu móvil te pregunta si los añades a tu calendario.</div>
+    </div>
+  </section>
+
+  <section class="view" id="v-glu">
+    <h2 style="font-size:30px;margin:4px 0 6px">Mi informe</h2>
+    <p class="small" style="margin:0 0 10px">Todo lo que apuntas cada día (pastillas, glucosas, paseos, diario) se va guardando en tu móvil. Desde aquí lo juntas para llevárselo a tu médica.</p>
+    <div class="box" style="margin-bottom:12px"><h3>Mis dudas y cosas para contarle a mi médica</h3><p>Escribe o dicta aquí lo que quieras preguntarle. Se guarda por días y sale el primero en tu informe.</p>
+      <textarea class="nota" rows="4" placeholder="Dudas, lo que has notado, cómo te has sentido…"></textarea>
+      </div>
+    <div class="box"><h3>Informe para la consulta</h3><p>Elige el periodo y pulsa «Preparar informe».</p>
+      <div class="form"><label>Nombre que sale en el informe<input id="pNom" placeholder="Andrés"></label></div>
+      <div class="chips" id="rDias"><button data-d="7" class="on">Últimos 7 días</button><button data-d="14">Últimos 14 días</button><button data-d="mes">Este mes</button><button data-d="ant">Mes pasado</button><button data-d="90">Últimos 3 meses</button><button data-d="todo">Desde el principio</button></div>
+      <button class="btn" id="bRes">Preparar informe</button>
+      <div id="resBox" style="display:none"><textarea id="resTxt" rows="12" readonly></textarea>
+      <div class="small" style="margin-top:6px">✓ Guardado en «Mis informes».</div>
+      <button class="btn pdf" id="bPdf">Descargar PDF para imprimir o enviar</button>
+      <div class="fila"><button class="btn" id="bCopy" style="margin-top:0">Copiar texto</button><a class="btn" id="bShare" href="#" target="_blank" rel="noopener" style="margin-top:0;text-align:center;text-decoration:none;display:grid;place-items:center">Enviar por WhatsApp</a></div>
+      <div class="small" id="resMsg"></div></div>
+    </div>
+    <h3 style="font-size:24px;margin:22px 0 8px">Mis informes</h3>
+    <div id="infs"></div>
+    <h3 style="font-size:24px;margin:16px 0 8px">Tomas sin marcar</h3>
+    <div id="olv"></div>
+    <h3 style="font-size:24px;margin:22px 0 4px">Mis glucosas</h3>
+    <p class="small" style="margin:0 0 14px">Lo que vas apuntando antes de cada comida. Útil para enseñárselo a la doctora.</p>
+    <table><thead><tr><th>Día</th><th>Desayuno</th><th>Comida</th><th>Cena</th></tr></thead><tbody id="gtab"></tbody></table>
+    <h3 id="misPesos" style="font-size:24px;margin:22px 0 4px">Mis pesos</h3>
+    <p class="small" style="margin:0 0 10px">Cada lunes que te pesas queda aquí guardado.</p>
+    <div class="box" id="pesoGraf" style="margin-bottom:10px"></div>
+    <table><thead><tr><th>Fecha</th><th>Peso</th><th>Cambio</th></tr></thead><tbody id="ptab"></tbody></table>
+    <h3 id="misAnal" style="font-size:24px;margin:22px 0 4px">Mis analíticas</h3>
+    <p class="small" style="margin:0 0 10px">Las plaquetas de cada analítica. Cuando te den una nueva, apúntala aquí.</p>
+    <div class="box" id="anGraf" style="margin-bottom:10px"></div>
+    <table><thead><tr><th>Fecha</th><th>Plaquetas</th><th>Cambio</th></tr></thead><tbody id="atab"></tbody></table>
+    <div class="box form" style="margin-top:10px"><div class="fila" style="margin-top:0"><label>Fecha<input type="date" id="aDia"></label><label>Plaquetas<input inputmode="numeric" id="aPlq" placeholder="Ej.: 95000"></label></div>
+      <button class="btn" id="aAdd">Guardar analítica</button><div class="warn" id="aMsg"></div></div>
+    <p class="small">Las unidades de insulina salen de la pauta de tu médica.</p>
+    <div class="box" style="margin-top:22px"><h3>Copia de seguridad</h3><p>Tus datos se guardan en este móvil. Haz una copia de vez en cuando y mándatela por WhatsApp: si cambias de móvil o se borra algo, la recuperas aquí.</p>
+      <button class="btn" id="bkMake">Hacer copia</button>
+      <div id="bkOut" style="display:none"><textarea id="bkTxt" rows="4" readonly></textarea><div class="fila"><button class="btn" id="bkCopy" style="margin-top:0">Copiar</button><a class="btn" id="bkWa" href="#" target="_blank" rel="noopener" style="margin-top:0;text-decoration:none;display:grid;place-items:center">Enviar por WhatsApp</a></div></div>
+      <details style="margin-top:12px"><summary class="lnk" style="cursor:pointer">Recuperar una copia</summary>
+        <textarea id="bkIn" rows="4" placeholder="Pega aquí la copia"></textarea><button class="btn" id="bkLoad">Recuperar</button></details>
+      <div class="small" id="bkMsg"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-pas">
+    <h2 style="font-size:30px;margin:4px 0 6px">Mi paseo de hoy</h2>
+    <p class="small" style="margin:0 0 14px">Suave y a tu ritmo. Cada paseo cuenta, aunque sea corto.</p>
+    <div class="box crono">
+      <div class="reloj" id="reloj">00:00</div>
+      <button class="btn big" id="bCrono">Empezar paseo</button>
+      <div class="small" style="margin-top:10px">¿No lo has cronometrado? Apunta los minutos:</div>
+      <div class="fila"><input inputmode="numeric" id="minMan" placeholder="Minutos"><button class="btn" id="bMan" style="margin-top:0">Guardar</button></div>
+    </div>
+    <div class="box" id="tras" style="margin-top:12px;display:none">
+      <h3>¿Cómo ha ido?</h3>
+      <div class="chips" id="esf"><button data-e="Fácil">Fácil</button><button data-e="Normal">Normal</button><button data-e="Me ha costado">Me ha costado</button></div>
+      <div class="small" style="margin-top:12px">¿Has notado algo?</div>
+      <div class="chips" id="mol"><button data-m="Cansancio">Cansancio</button><button data-m="Falta de aire">Falta de aire</button><button data-m="Mareo">Mareo</button><button data-m="Dolor de piernas">Dolor de piernas</button><button data-m="Dolor en el pecho">Dolor en el pecho</button><button data-m="Nada, bien">Nada, bien</button></div>
+      <div class="warn" id="molw" style="margin-top:8px"></div>
+    </div>
+    <div id="hoyPas" style="margin-top:12px"></div>
+    <h3 style="font-size:24px;margin:22px 0 8px">Últimos 7 días</h3>
+    <div class="box" id="semana"></div>
+
+    <h2 style="font-size:30px;margin:28px 0 6px">Mi diario</h2>
+    <p class="small" style="margin:0 0 12px">Un minuto al día. Del 1 (mal) al 5 (muy bien).</p>
+    <div class="box" id="diario"></div>
+    <div class="box" style="margin-top:10px">
+      <h3>Temperatura, tensión y peso</h3><p>Si te las tomas hoy, apúntalas. La temperatura es importante durante el tratamiento.</p>
+      <div class="vit"><label>Temperatura (°C)<input inputmode="decimal" data-v="temp" placeholder="36,5"></label><label>Tensión alta<input inputmode="numeric" data-v="ta1" placeholder="130"></label><label>Tensión baja<input inputmode="numeric" data-v="ta2" placeholder="80"></label><label>Peso (kg)<input inputmode="decimal" data-v="peso" placeholder="75,5"></label></div>
+      <div class="small" id="pesoh" style="margin-top:8px"></div>
+      <div class="warn" id="tempw" style="margin-top:8px"></div>
+    </div>
+    <div class="box" style="margin-top:10px">
+      <h3>Dolor de hoy</h3><p>0 es nada, 10 el peor dolor que puedas imaginar.</p>
+      <div class="dots six" id="dolor"></div>
+    </div>
+    <div class="box" style="margin-top:10px">
+      <h3>Hoy he notado…</h3><p>Toca lo que te pase. Si no notas nada, toca «Buen día».</p>
+      <div id="sint"></div>
+      <div class="warn" id="sintw" style="margin-top:10px"></div>
+    </div>
+    <div class="box" style="margin-top:10px">
+      <h3>¿Algo que preguntarle a tu médica?</h3><p>Apúntalo en la pestaña Informe: allí se guardan todas tus dudas.</p>
+      <button class="btn" id="irDudas">Apuntar una duda para mi médica →</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-av">
+    <h2 style="font-size:30px;margin:4px 0 6px">Llama si notas…</h2>
+    <p class="small" style="margin:0 0 14px">Con el tratamiento las defensas y las plaquetas pueden estar bajas. Ante cualquiera de estas señales, llama sin esperar.</p>
+    <div class="alert"><strong>Fiebre de 38 °C o más</strong><span>O escalofríos, aunque te encuentres bien.</span></div>
+    <div class="alert"><strong>Sangrados o moratones nuevos</strong><span>Encías, nariz, orina o heces oscuras, puntitos rojos en la piel.</span></div>
+    <div class="alert"><strong>Falta de aire, dolor en el pecho o mareo fuerte</strong><span>También picor, hinchazón o ahogo en las horas siguientes a la inmunoterapia.</span></div>
+    <div class="alert"><strong>Glucosa muy alta o muy baja</strong><span>Si das valores fuera de los que te dijo tu médica, o sudor frío, temblor o confusión.</span></div>
+    <h2 style="font-size:26px;margin:22px 0 10px">Para tus paseos</h2>
+    <div class="care"><strong>Suave y por llano</strong><span>Terreno sin desniveles, buen calzado y, al principio, mejor acompañado. Con las plaquetas bajas hay que evitar caídas y golpes.</span></div>
+    <div class="care"><strong>Escucha a tu cuerpo</strong><span>Los días de inmunoterapia y el siguiente, solo si te encuentras bien. Si te cansas, para: hoy cuenta igual.</span></div>
+    <div class="care"><strong>Lleva contigo</strong><span>El móvil, agua y algo dulce por si te baja el azúcar.</span></div>
+    <div class="care"><strong>Cuánto andar</strong><span>El tiempo lo marca tu médica. Pregúntaselo en la próxima consulta.</span></div>
+    <h2 style="font-size:26px;margin:22px 0 10px">Si se te olvida una pastilla</h2>
+    <div class="care"><strong>No tomes dos juntas</strong><span>Pregunta antes a tu médica o al farmacéutico qué hacer con cada una. Y márcala cuando la tomes, aunque sea tarde.</span></div>
+    <h2 style="font-size:26px;margin:22px 0 10px">Teléfonos</h2>
+    <div id="tels"></div>
+    <div class="box form" style="margin-top:10px"><h3>Añadir un teléfono</h3><p>Guarda aquí los que necesites tener a mano: hospital, médico, familia…</p>
+      <label>Nombre<input id="tN" placeholder="Ej.: Hematología, Pepi, Romero…"></label>
+      <label>Número<input id="tT" inputmode="tel" placeholder="Ej.: 600 123 456"></label>
+      <label class="chkl"><input type="checkbox" id="tU"> Es mi teléfono de urgencias</label>
+      <button class="btn" id="tAdd">Guardar teléfono</button><div class="warn" id="tMsg"></div></div>
+    <p class="ej">Esta app es una ayuda para recordar. No sustituye las indicaciones de tu equipo médico.</p>
+  </section>
+  <section class="view" id="v-menu">
+    <h2 style="font-size:30px;margin:4px 0 2px">Mi menú · <span id="menuTit">Hoy</span></h2>
+    <p class="small" style="margin:0 0 12px">Arriba, lo que toca hoy. Más abajo tienes el menú de toda la semana: cámbialo a tu gusto, guárdalo y te sale la lista de la compra.</p>
+    <div id="menuDia"></div>
+
+    <div class="box semana" style="margin-top:18px">
+      <h3>Mi menú de la semana</h3><p>Semana <span id="semTit"></span>. Hay dos menús que se van alternando cada semana. Toca cada día para verlo y cambia lo que no te guste.</p>
+      <div id="menuSem"></div>
+      <p class="small" id="semEstado" style="margin-top:10px"></p>
+      <button class="btn big" id="semGuardar">Guardar mi menú</button>
+    </div>
+    <div class="box compra" id="compraBox" style="margin-top:10px;display:none">
+      <h3>🛒 Lista de la compra</h3><p>Sale de tu menú guardado, desde hoy hasta el domingo. Antes de comprar, mira lo que ya hay en casa.</p>
+      <div id="compraLista"></div>
+      <a class="btn wa" id="compraWa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button class="btn" id="compraCopiar">Copiar la lista</button>
+    </div>
+
+    <div class="box" style="margin-top:16px">
+      <h3>Cómo llenar el plato</h3>
+      <div class="plato"><div class="pv">½<small>Verdura</small></div><div class="pp">¼<small>Proteína</small></div><div class="ph">¼<small>Hidratos</small></div></div>
+      <ol class="morden"><li><strong>Primero, la verdura</strong> o la ensalada, sin pausas largas entre plato y plato.</li><li><strong>Después, la proteína</strong>: pescado, carne, huevo o legumbre.</li><li><strong>Al final, el pan, la patata, el arroz y la fruta.</strong> Así el azúcar sube menos.</li></ol>
+      <p>Come todos los hidratos que pone el menú, aunque sean pocos: la insulina que te pones cuenta con ellos. Y no te saltes comidas.</p>
+    </div>
+
+    <div class="box dulce" style="margin-top:10px">
+      <h3>¿Te apetece dulce?</h3><p>Tómalo siempre después de comer, nunca solo a media tarde con el estómago vacío.</p>
+      <ul class="mlist">
+        <li>Manzana o pera asada con canela.</li>
+        <li>Yogur natural con cacao puro 100 % y canela.</li>
+        <li>Fresas o frutos rojos con queso fresco batido.</li>
+        <li>Una onza de chocolate negro 85 % o más.</li>
+        <li>Natillas, flan o bizcocho caseros sin azúcar: tienes las recetas justo debajo.</li>
+        <li>Infusión de canela, o café con leche con canela.</li>
+        <li>Si necesitas endulzar: <strong>stevia pura o sacarina, poca cantidad</strong>. Mejor sin eritritol (lo llevan muchas mezclas de stevia y productos «sin azúcar»).</li>
+      </ul>
+    </div>
+
+
+    <div class="box recetas" style="margin-top:10px">
+      <h3>🍮 Dulces caseros sin azúcar</h3><p>Para darte un capricho sano. Endulza solo con unas gotas de stevia pura y tómalos de postre o en la merienda, nunca en ayunas.</p>
+      <details class="rec"><summary>Natillas caseras · 4 vasitos</summary><ol class="morden"><li>Calienta <b>medio litro de leche semidesnatada</b> con una rama de canela y la piel de medio limón. Apaga cuando empiece a humear.</li><li>Bate <b>1 huevo y 2 yemas</b> con <b>1 cucharada de maicena</b> (unos 15 g) y unas gotas de stevia.</li><li>Quita la canela y el limón, añade la mezcla a la leche y cocina a fuego suave sin dejar de remover, hasta que espese. Que no llegue a hervir.</li><li>Reparte en 4 vasitos, espolvorea canela y a la nevera.</li></ol></details>
+      <details class="rec"><summary>Flan casero · 5 flanes</summary><ol class="morden"><li>Bate <b>4 huevos</b> con <b>medio litro de leche semidesnatada</b>, unas gotas de vainilla y de stevia.</li><li>Reparte en flaneras, sin caramelo.</li><li>Al horno, al baño María, a 180 °C unos 40 minutos, hasta que al pinchar con un palillo salga limpio.</li><li>Deja enfriar y a la nevera.</li></ol></details>
+      <details class="rec"><summary>Bizcocho de avena y manzana · 10 trozos</summary><ol class="morden"><li>Tritura <b>150 g de copos de avena</b> hasta que queden como harina.</li><li>Mézclalos con <b>3 huevos</b>, <b>2 manzanas ralladas</b>, <b>1 yogur natural</b>, <b>2 cucharadas de aceite de oliva</b>, <b>1 sobre de levadura</b> y canela al gusto.</li><li>Al molde y al horno a 180 °C unos 35–40 minutos.</li><li>Córtalo en 10 trozos. Uno es una ración. Se puede congelar por trozos.</li></ol></details>
+      <details class="rec"><summary>Mousse de yogur y cacao · 1 ración</summary><ol class="morden"><li>Bate <b>1 yogur griego natural</b> con <b>1 cucharadita de cacao puro 100 %</b>, canela y unas gotas de stevia.</li><li>15 minutos a la nevera. Sabe a postre de chocolate.</li></ol></details>
+      <details class="rec"><summary>Manzana o pera asada · 1 ración</summary><ol class="morden"><li>Quítale el corazón y espolvorea canela.</li><li>Al horno a 180 °C unos 30–40 minutos, o al microondas 4–5 minutos.</li><li>Por encima, 2 nueces picadas o una cucharada de yogur.</li></ol></details>
+    </div>
+    <div class="box evitar" style="margin-top:10px">
+      <h3>Mejor evitar</h3><p>Por tu azúcar, tu tensión, tu riñón, tu medicación o tus defensas.</p>
+      <ul class="mlist">
+        <li><strong>Azúcar, miel, dulces, bollería, galletas, zumos y refrescos</strong>, aunque sean naturales o «sin azúcar añadido».</li>
+        <li><strong>Productos «para diabéticos»</strong>: llevan fructosa o sorbitol y engañan.</li>
+        <li><strong>Pomelo y naranja amarga</strong> (la de los naranjos de la calle y su mermelada): alteran el amlodipino y el Kerendia.</li>
+        <li><strong>Sal «sin sodio» o «baja en sodio»</strong>: lleva potasio, y con tu medicación el potasio puede subir. Usa poca sal normal y aliña con limón, vinagre, ajo y especias.</li>
+        <li><strong>Regaliz</strong> (caramelos o infusiones): sube la tensión.</li>
+        <li><strong>Carne, pescado o huevo crudos o poco hechos</strong>: nada de sushi, ostras, steak tartar, mayonesa casera ni huevo con la yema líquida.</li>
+        <li><strong>Quesos de leche cruda y quesos blandos tipo brie o camembert</strong>, y patés. Los quesos envasados y pasteurizados sí.</li>
+        <li><strong>Embutidos, jamón serrano y salazones</strong>: mucha sal. Mejor pavo o jamón cocido.</li>
+        <li><strong>Vísceras, marisco y anchoas</strong>: suben el ácido úrico.</li>
+        <li><strong>Alcohol</strong>, ni siquiera una copa, mientras dure el tratamiento.</li>
+        <li><strong>Dietas sin hidratos o «keto»</strong>: con la dapagliflozina y la insulina pueden ser peligrosas.</li>
+      </ul>
+    </div>
+
+    <div class="box" style="margin-top:10px">
+      <h3>En la cocina</h3>
+      <ul class="mlist">
+        <li>Lávate las manos antes de cocinar y de comer.</li>
+        <li>Lava bien la fruta y la verdura. La que puedas, pélala.</li>
+        <li>Las sobras, a la nevera enseguida y comidas en uno o dos días, bien calientes.</li>
+        <li>Cocina a la plancha, al horno, al vapor o guisado. Fritos, lo mínimo.</li>
+        <li>Agua: tus 2 litros al día, repartidos.</li>
+      </ul>
+    </div>
+
+    <div class="box bajada" style="margin-top:10px">
+      <h3>Si el azúcar baja de 70</h3><p>O si notas temblor, sudor frío, mareo o mucha hambre de repente: mídete.</p>
+      <ol class="morden"><li><strong>No te pongas insulina.</strong> Tómate <strong>un sobre de azúcar disuelto en agua</strong>.</li><li>Vuelve a medirte pasada media hora.</li><li>Cuando suba, come algo (pan o fruta).</li></ol>
+    </div>
+
+    <p class="ej">Menú orientativo preparado por Kiko desde la nutrición y las terapias naturales. No sustituye a tu equipo médico. Pregunta a tu médica si necesitas limitar el potasio, la proteína o la sal por tus análisis de riñón, y pide que te vea un dietista si lo tiene el hospital. Si un día no tienes apetito, come lo que puedas: mejor poco que nada.</p>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-v="hoy"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Hoy</button>
+  <button data-v="cal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Citas</button>
+  <button data-v="glu"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 15.5h5M10 19h3"/></svg>Informe</button>
+  <button data-v="pas"><svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2"/><path d="M10 21l2-6 3 3v3M8 12l2-4h4l2 4 3 1M12 8l-1 7"/></svg>Paseo</button>
+  <button data-v="menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M3 4v6M5 4v6M3 10h2M4 10v10M21 4c-2 1-2.5 4-2.5 7h2.5v9"/></svg>Menú</button>
+  <button data-v="av"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Avisos</button>
+</nav>
+<div class="modal" id="modal"><div><p id="mtxt" style="margin:0 0 6px"></p><button class="btn" id="mok">Entendido</button></div></div>
+
+<script>
+{
+const GN='Medir el azúcar',GD='Media hora antes de comer · la app te dice la insulina y a qué hora comer';
+// Pauta de insulina Lispro indicada por su médica (dictada por Kiko el 4 dic 2026)
+const PAUTA=[[199,0],[250,4],[300,6],[350,8],[Infinity,10]];
+// Nueva pauta desde el 23 dic 2026 (dictada por Kiko el 22 dic): objetivo 80-130
+const NEWP='2026-12-23',GD2='Un cuarto de hora antes de comer · la app te dice la insulina. A las 2 horas de comer, vuelve a medirte';
+const PAUTA_DC=[[150,4],[200,5],[250,6],[300,7],[350,8],[Infinity,9]],PAUTA_CEN=[[250,4],[300,5],[Infinity,6]];
+const nueva=k=>k>=NEWP;
+const unidades=(g,r,k)=>{const P=k&&nueva(k)?(r==='cen'?PAUTA_CEN:PAUTA_DC):PAUTA;for(const[t,u]of P)if(g<=t)return u};
+const TIPM='🧼 Antes de pincharte: lávate bien las manos con agua y jabón y sécalas bien. Las manos limpias evitan infecciones y que la medición salga falseada.';
+const MED=[
+ {id:'ome',r:'des',o:-30,f:'Al despertar',n:'Omeprazol',d:'20 mg · 1 cápsula',nt:'En ayunas, media hora antes del desayuno, con un vaso grande de agua: es tu primer vaso del día'},
+ {id:'gdes',r:'des',o:-30,f:'Desayuno',n:GN,d:GD,ins:'des',tip:TIPM},
+ {id:'pre1',r:'des',o:0,f:'Desayuno',n:'Prednisona',d:'30 mg',nt:'Siempre con comida',tr:[['2000-01-01','2026-12-15','30 mg'],['2026-12-16','2026-12-23','20 mg'],['2026-12-24','2099-12-31','15 mg']],cal:'Prednisona — 30 mg hasta el 15/12, 20 mg del 16 al 23/12 y 15 mg desde el 24/12 (la app te dice la de cada día)'},
+ {id:'coa',r:'des',o:0,f:'Desayuno',n:'Coaprovel',d:'300/25 · 1 comprimido'},
+ {id:'aml',r:'des',o:0,f:'Desayuno',n:'Amlodipino',d:'10 mg · 1 comprimido',nt:'Por la noche toca otro de 5 mg'},
+ {id:'tra',r:'des',o:0,f:'Desayuno',n:'Trajenta',d:'5 mg · 1 comprimido'},
+ {id:'ker',r:'des',o:0,f:'Desayuno',n:'Kerendia',d:'10 mg · 1 comprimido'},
+ {id:'xig',r:'des',o:0,f:'Desayuno',n:'Xigduo',d:'1 comprimido',nt:'Por la noche toca otro',tr:[['2000-01-01','2026-12-22','1 comprimido']],fin:'Último día: desde mañana lo sustituye la dapagliflozina'},
+ {id:'dapa',r:'des',o:0,f:'Desayuno',n:'Dapagliflozina',d:'10 mg · 1 comprimido',nt:'Sustituye al Xigduo',tr:[['2026-12-23','2099-12-31','10 mg · 1 comprimido']],ini:'Nueva desde hoy: sustituye al Xigduo',tip:'🚿 Esta pastilla elimina azúcar por la orina. Lava y seca bien tus partes íntimas cada día y después de orinar, para evitar hongos e infecciones. Y bebe tu agua. Si notas picor, escozor o enrojecimiento, díselo a tu médica. Si hay dolor o hinchazón en la zona con fiebre o malestar, consulta ese mismo día.'},
+ {id:'sep',r:'des',o:0,f:'Desayuno',n:'Septrin',d:'80/400 · 1 comprimido',nt:'Solo lunes, miércoles y viernes',dias:[1,3,5]},
+ {id:'gcom',r:'com',o:-30,f:'Comida',n:GN,d:GD,ins:'com',tip:TIPM},
+ {id:'zyl',r:'com',o:15,f:'Comida',n:'Zyloric',d:'100 mg · 1 comprimido',nt:'Después de comer'},
+ {id:'pre2',fx:'17:00',f:'Tarde',n:'Prednisona',d:'15 mg',nt:'Con algo de comer',tr:[['2000-01-01','2026-12-10','15 mg'],['2026-12-11','2026-12-15','10 mg'],['2026-12-16','2026-12-23','5 mg']],cal:'Prednisona de la tarde — 15 mg hasta el 10/12, 10 mg del 11 al 15/12 y 5 mg del 16 al 23/12. Desde el 24/12 ya no hay toma de tarde',hasta:'20261223T235959'},
+ {id:'gcen',r:'cen',o:-30,f:'Cena',n:GN,d:GD,ins:'cen',tip:TIPM},
+ {id:'aml2',r:'cen',o:0,f:'Cena',n:'Amlodipino',d:'5 mg · 1 comprimido',nt:'Esta es la de la noche (por la mañana, la de 10 mg)'},
+ {id:'xig2',r:'cen',o:0,f:'Cena',n:'Xigduo',d:'1 comprimido',nt:'Segundo del día',tr:[['2000-01-01','2026-12-22','1 comprimido']],fin:'Última toma: desde mañana ya no hay Xigduo por la noche'},
+ {id:'twi',r:'cen',o:0,f:'Cena',n:'Twicor',d:'10/10 · 1 comprimido'},
+ {id:'tou',r:'cen',o:90,f:'Al acostarse',n:'Insulina Toujeo',d:'12 unidades',nt:'Insulina lenta · todas las noches, antes de acostarte',tr:[['2026-12-23','2099-12-31','12 unidades']],ini:'Nueva desde hoy: 12 unidades antes de acostarte, todas las noches',tip:TIPM}
+];
+const COMIDAS={des:'Desayuno',com:'Comida',cen:'Cena'};
+const DEFH={des:'09:00',com:'14:30',cen:'21:30'};
+const EV=[
+ {d:'2026-12-09',t:'Analítica y consulta',s:'Hematología · plaquetas en 80.000'},
+ {d:'2026-12-10',t:'Inmunoterapia · sesión 1 de 4',s:'Rituximab · unas 4 horas',r:1},
+ {d:'2026-12-17',t:'Inmunoterapia · sesión 2 de 4',s:'Rituximab · unas 4 horas',r:1},
+ {d:'2026-12-23',t:'Inmunoterapia · sesión 3 de 4',s:'Rituximab · unas 4 horas',r:1},
+ {d:'2026-12-30',t:'Inmunoterapia · sesión 4 de 4',s:'Rituximab · unas 4 horas',r:1},
+ {d:'2027-01-12',t:'Consulta de hematología',s:'Revisión del tratamiento'}
+];
+const BOLSA=['Medidor, tiras y lancetas','Insulina Lispro y agujas','Pastillas de la comida (Zyloric)','Agua','Algo de comer (bocadillo, fruta)','Tarjeta ISFAS e informes','Móvil cargado','Chaqueta o mantita','Un libro o música'];
+const RITCONS=['Desayuna con normalidad y tómate las pastillas del desayuno como siempre.','A tu hora de comer, mídete allí un cuarto de hora antes, ponte la insulina que te diga la app y come un cuarto de hora después. A las 2 horas, vuelve a medirte.','Pregunta a la enfermera si te dan alguna medicación antes de la sesión: algunas, como la cortisona, suben el azúcar. Si te lo sube, apúntalo en la app.','Si vuelves tarde, la prednisona de la tarde (17:00) llévala contigo.','Bebe agua durante la sesión: los 2 litros siguen contando ese día.','Al volver, descansa. Hoy no hace falta paseo si estás cansado.'];
+const ANAL=[{d:'2026-12-09',p:80000,n:'Consulta de hematología'}];
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const KEY='andres_medicacion_v1';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=new Date();today.setHours(12,0,0,0);
+let cur=new Date(today);
+const day=()=>{const k=key(cur);return st[k]||(st[k]={done:{},g:{},u:{},agua:0,naus:[]})};
+const H=()=>Object.assign({},DEFH,st._horas||{});
+const toMin=s=>{const[a,b]=s.split(':');return +a*60+ +b};
+const toHM=n=>{n=(n+1440)%1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+const hora=m=>m.fx||toHM(toMin(H()[m.r])+m.o);
+const tomas=d=>{const k=key(d);return MED.filter(m=>!m.dias||m.dias.includes(d.getDay())).map(m=>{const o=Object.assign({h:hora(m)},m);
+  if(m.tr){const i=m.tr.findIndex(t=>k>=t[0]&&k<=t[1]);if(i<0)return null;o.d=m.tr[i][1]===m.tr[i][0]?m.tr[i][2]:m.tr[i][2];
+    if(i>0&&m.tr[i][0]===k)o.nt='Desde hoy baja a '+m.tr[i][2]+' (antes '+m.tr[i-1][2]+'). '+(m.nt||'');
+    else if(m.tr[i+1]&&m.tr[i][1]===k)o.nt=(m.nt?m.nt+'. ':'')+'Mañana baja a '+m.tr[i+1][2]+'.';
+    else if(!m.tr[i+1]&&m.id==='pre2')o.nt=(m.nt?m.nt+'. ':'')+(m.tr[i][1]===k?'Hoy es la última toma de tarde.':'Desde el 24 de diciembre ya no habrá toma de tarde.');
+    if(m.id==='pre1'&&k>='2026-12-24')o.d='15 mg · una sola toma al día';
+    if(m.ini&&m.tr[0][0]===k)o.nt=m.ini;if(m.fin&&m.tr[m.tr.length-1][1]===k)o.nt=m.fin}
+  if(m.ins&&nueva(k)){o.h=toHM(toMin(H()[m.r])-15);o.d=GD2}
+  return o}).filter(Boolean)};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tick='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+const FRASES=[
+ 'Tienes una familia que te adora: Pepi, Virginia, María José, Andrés y tus cuatro nietos. Caminan contigo cada día.',
+ 'Hoy no hace falta ganar ninguna batalla. Basta con dar el paso de hoy, y ese ya lo estás dando.',
+ 'Fuiste guardia civil y estuviste en Bilbao en años muy duros. Esa entereza sigue contigo.',
+ 'Cada pastilla que marcas es un pequeño «sí» a ti mismo, y a los que te quieren.',
+ 'Romero ha estado siempre a tu lado. Llámale hoy: hay amigos que acompañan como pocas cosas.',
+ 'Descansar no es rendirse. Los días tranquilos también ayudan a tu cuerpo.',
+ 'Piensa en la sonrisa de Naiala, Jesús, Andrés y Noa. Por ellos, y por ti, merece la pena cada paso de hoy.',
+ 'Fíjate hoy en algo bonito: la luz de la mañana, un café, una voz querida. Eso también es salud.',
+ 'Virginia, María José y Andrés te miran con orgullo. Has sido su ejemplo toda la vida, y lo sigues siendo.',
+ 'Un paseo corto vale más que el que no se da. Si hoy puedes, sal a por él.',
+ 'Has superado cosas muy difíciles en la vida. Esta etapa la afrontas con esa misma fuerza y con todos los tuyos al lado.',
+ 'No tienes que poder con todo. Dejarte ayudar por tu familia también es una forma de valentía.',
+ 'Pepi está a tu lado, como siempre. Juntos habéis pasado por mucho, y esto también lo camináis juntos.',
+ 'Tu cuerpo trabaja por dentro aunque no lo veas. Dale agua, descanso y paciencia.',
+ 'Quien ha servido como tú sabe de disciplina. Hoy se trata de algo parecido: cumplir con lo de cada día.',
+ 'Busca hoy un motivo para reírte. La risa también acompaña al tratamiento.',
+ 'Cuéntale hoy a alguno de tus nietos una de tus historias. Tienes muy buenas, y ellos las guardarán siempre.',
+ 'Lo que hoy no salga, mañana será otro día. Paso a paso se llega lejos.',
+ 'Un amigo como Romero es un tesoro. Hoy es buen día para una charla, aunque sea por teléfono.',
+ 'Tienes un equipo médico pendiente de ti y una familia entera a tu lado. Estás en buenas manos.',
+ 'Respira hondo tres veces, despacio. Ese ratito de calma es solo tuyo.',
+ 'Toda tu familia está orgullosa de ti. Hoy, como cada día.',
+ 'Naiala y Jesús ya son mayores de edad, Andrés les pisa los talones y Noa no para de crecer. Tienes mucho que seguir viendo.',
+ 'Noa, la más pequeña, tiene un abuelo del que aprender mucho todavía. Hoy también le enseñas, solo con tu ejemplo.',
+ 'Un mensaje o una llamada a Virginia, a María José o a Andrés puede alegrarte la tarde. Ellos lo estarán deseando.',
+ 'Pepi te conoce mejor que nadie. Si hoy cuesta, díselo: compartirlo con ella lo hace más llevadero.',
+ 'Las cosas pequeñas sostienen las grandes: una pastilla a su hora, un vaso de agua, un paseo.',
+ 'Has cuidado de los tuyos toda la vida. Ahora te toca dejarte cuidar un poco, y está bien.',
+ 'Si hoy estás cansado, escúchalo sin culpa. Descansar también forma parte del camino.',
+ 'Cada semana que pasa es una semana más de tratamiento hecho. Vas avanzando.',
+ 'No mires toda la escalera. Mira solo el escalón de hoy.',
+ 'El miedo es normal y no te hace menos fuerte. Compartirlo con los tuyos lo hace más ligero.',
+ 'Haz hoy algo que te guste, aunque sea pequeño. También es parte del tratamiento.',
+ 'Hay mucha vida por delante para compartir con Pepi, tus hijos y tus nietos. Hoy también la estás viviendo.'
+];
+function frase(){
+  const k=key(cur),cita=EV.find(e=>e.r&&e.d===k);
+  const ay=new Date(cur);ay.setDate(ay.getDate()-1);const ayer=EV.find(e=>e.r&&e.d===key(ay));
+  const ma=new Date(cur);ma.setDate(ma.getDate()+1);const man=EV.find(e=>e.r&&e.d===key(ma));
+  if(cita)return 'Hoy toca sesión. Son unas horas que trabajan a tu favor. Llévate algo que te guste: música, un libro o una buena compañía. Pepi, tus hijos y tus nietos están contigo.';
+  if(ayer)return 'Ayer hiciste la sesión, y eso ya está hecho. Hoy, si el cuerpo pide calma, dásela sin culpa.';
+  if(man)return 'Mañana tienes sesión. Hoy descansa bien, bebe agua y prepárate tranquilo: vas acompañado.';
+  const n=Math.floor((cur-new Date(cur.getFullYear(),0,1))/864e5);
+  return FRASES[n%FRASES.length];
+}
+
+// ═══════════ MI MENÚ · semanal, con sustituciones (añadido 22 dic 2026) ═══════════
+const MSLOT=[['des','Desayuno'],['mm','Media mañana'],['com','Comida'],['mer','Merienda'],['cen','Cena']];
+const MPOOL={
+ des:[
+  {t:'Tostada con tomate y huevo',d:'1 rebanada de pan integral (40 g) con aceite de oliva virgen extra y tomate rallado · 1 huevo cocido o revuelto bien cuajado · café con leche semidesnatada sin azúcar'},
+  {t:'Yogur con avena, frutos rojos y nueces',d:'1 yogur natural sin azúcar · 2 cucharadas de copos de avena · un puñado de frutos rojos · 3 nueces · canela por encima · café o infusión sin azúcar'},
+  {t:'Tostada con queso fresco y pavo',d:'1 rebanada de pan integral con un hilo de aceite · 2 lonchas de pechuga de pavo cocida baja en sal · 1 tarrina pequeña de queso fresco (envasado) · café con leche sin azúcar'},
+  {t:'Tortilla francesa con espinacas',d:'1 huevo con un puñado de espinacas, bien cuajada · 1 rebanada de pan integral · café con leche sin azúcar'},
+  {t:'Gachas de avena con cacao y canela',d:'30 g de copos de avena cocidos en leche semidesnatada · 1 cucharadita de cacao puro 100 % · canela · 3 nueces picadas. Sin azúcar ni miel'},
+  {t:'Medio mollete con aceite y jamón cocido',d:'Medio mollete (mejor integral) con aceite de oliva · 2 lonchas de jamón cocido extra · café con leche sin azúcar'},
+  {t:'Tostada con requesón, canela y fresas',d:'1 rebanada de pan integral · 2 cucharadas de requesón · canela · 4 o 5 fresas en láminas · café con leche sin azúcar'}],
+ mm:[
+  {t:'Una pieza de fruta y almendras',d:'1 manzana, pera o naranja mediana · 5 almendras naturales o tostadas sin sal'},
+  {t:'Yogur natural',d:'1 yogur natural sin azúcar, con canela si te apetece'},
+  {t:'Queso fresco con picos integrales',d:'40 g de queso fresco · 2 picos o 1 regañá integral'},
+  {t:'Dos mandarinas y nueces',d:'2 mandarinas · 3 nueces'},
+  {t:'Palitos de zanahoria con hummus',d:'1 zanahoria y medio pepino en palitos · 2 cucharadas de hummus'},
+  {t:'Kéfir o yogur con frutos rojos',d:'1 vaso pequeño de kéfir natural o 1 yogur · un puñado de frutos rojos'},
+  {t:'Fruta y un trocito de queso',d:'1 pera o manzana · 1 trocito de queso curado o semicurado (20 g)'}],
+ mer:[
+  {t:'Yogur con cacao y canela',d:'1 yogur natural sin azúcar · 1 cucharadita de cacao puro 100 % · canela. Sabe a postre de chocolate'},
+  {t:'Manzana asada con canela',d:'1 manzana asada al horno o al micro con canela, sin azúcar. Con 2 nueces por encima'},
+  {t:'Infusión y un puñado de frutos secos',d:'Infusión de canela o rooibos sin azúcar · 6 almendras o 3 nueces'},
+  {t:'Queso fresco con canela y fresas',d:'1 tarrina pequeña de queso fresco batido · canela · 4 fresas'},
+  {t:'Media tostada integral con aceite',d:'Media rebanada de pan integral con aceite de oliva · 1 loncha de pavo cocido'},
+  {t:'Una pieza de fruta',d:'1 pera, manzana, naranja o 2 mandarinas'},
+  {t:'Una onza de chocolate negro',d:'1 onza de chocolate negro 85 % o más · un vaso de leche semidesnatada o un café con leche sin azúcar'}]
+};
+const MDIA={ // índice 0 = lunes … 6 = domingo · [plato principal, alternativa, alternativa]
+ com:[
+  [{t:'Lentejas estofadas con verduras',d:'Ensalada verde para empezar · 1 plato hondo no muy lleno de lentejas con zanahoria, pimiento y cebolla (sin chorizo ni tocino) · 1 pieza pequeña de fruta de postre'},
+   {t:'Garbanzos con espinacas',d:'Ensalada para empezar · 1 plato hondo no muy lleno de garbanzos con espinacas y un huevo cocido picado · fruta pequeña'},
+   {t:'Alubias blancas con verduras',d:'Ensalada para empezar · 1 plato hondo no muy lleno de alubias estofadas con verduras · fruta pequeña'}],
+  [{t:'Merluza al horno con patata panadera',d:'Ensalada de lechuga y tomate · merluza al horno · 1 patata pequeña panadera (al horno, no frita) con cebolla y pimiento · yogur natural'},
+   {t:'Dorada a la plancha con patata cocida',d:'Verdura a la plancha · dorada · 1 patata pequeña cocida con aceite · fruta pequeña'},
+   {t:'Bacalao fresco con pisto y arroz',d:'Bacalao fresco o desalado con pisto casero · 3 cucharadas de arroz integral cocido · fruta pequeña'}],
+  [{t:'Pollo al horno con arroz integral',d:'Ensalada mixta · muslo o pechuga sin piel al horno con verduras · 3 o 4 cucharadas de arroz integral cocido · fruta pequeña'},
+   {t:'Pavo a la plancha con quinoa y verduras',d:'Pechuga de pavo · 3 cucharadas de quinoa cocida · verduras salteadas · yogur natural'},
+   {t:'Conejo al ajillo con patata cocida',d:'Ensalada · conejo al ajillo con poco aceite · 1 patata pequeña cocida · fruta pequeña'}],
+  [{t:'Potaje de garbanzos con acelgas',d:'Un plato hondo no muy lleno de potaje (garbanzos, acelgas, zanahoria, sin morcilla ni tocino) · ensalada · fruta pequeña'},
+   {t:'Puchero de pollo y verduras',d:'Puchero con garbanzos, pollo sin piel y verduras, sin tocino ni hueso de jamón · la «pringá» solo de pollo · fruta pequeña'},
+   {t:'Lentejas con arroz integral',d:'Plato hondo no muy lleno de lentejas con 2 cucharadas de arroz y verduras · ensalada · fruta pequeña'}],
+  [{t:'Salmón al horno con verduras asadas',d:'Salmón al horno · calabacín, berenjena y pimiento asados · 1 rebanada de pan integral · yogur natural'},
+   {t:'Bonito encebollado con patata cocida',d:'Bonito o atún fresco encebollado · 1 patata pequeña cocida · ensalada · fruta pequeña'},
+   {t:'Merluza en salsa verde con patata',d:'Merluza en salsa verde con perejil · 1 patata pequeña · ensalada · fruta pequeña'}],
+  [{t:'Pasta integral con pollo y verduras',d:'Ensalada para empezar · 1 plato llano de pasta integral (60 g en crudo) salteada con calabacín, champiñón y pollo · fruta pequeña'},
+   {t:'Arroz con pollo y verduras',d:'1 plato llano no muy lleno de arroz con pollo y verduras (sin marisco) · ensalada antes · fruta pequeña'},
+   {t:'Pasta integral con atún y tomate',d:'1 plato llano de pasta integral (60 g en crudo) con atún al natural y tomate triturado natural · ensalada antes · fruta pequeña'}],
+  [{t:'Pollo asado con patatas y ensalada',d:'Comida en familia: ensalada grande para empezar · pollo asado sin piel · 1 patata pequeña asada · de postre fruta o yogur natural'},
+   {t:'Ternera a la plancha con verduras',d:'Filete de ternera magra · verduras a la plancha · 1 rebanada de pan integral · fruta pequeña'},
+   {t:'Paella de pollo y verduras',d:'1 plato llano poco lleno de paella de pollo y verduras · ensalada antes · fruta pequeña. Sin repetir'}]],
+ cen:[
+  [{t:'Crema de calabacín y tortilla francesa',d:'Crema de calabacín sin nata · tortilla francesa de 2 huevos bien cuajada · 1 rebanada de pan integral · yogur natural'},
+   {t:'Revuelto de espárragos trigueros',d:'Ensalada · revuelto de 2 huevos con trigueros, bien cuajado · 1 rebanada de pan integral'},
+   {t:'Pescado blanco a la plancha con verduras',d:'Merluza, gallo o lenguado · verduras al vapor con aceite · 1 rebanada de pan integral'}],
+  [{t:'Judías verdes con patata y pavo',d:'Judías verdes rehogadas con 1 patata pequeña · pechuga de pavo a la plancha · yogur natural'},
+   {t:'Menestra de verduras con huevo',d:'Menestra de verduras · 1 huevo cocido · 1 rebanada de pan integral'},
+   {t:'Coliflor gratinada con queso y pollo',d:'Coliflor al horno con un poco de queso · pollo a la plancha · 1 rebanada de pan integral'}],
+  [{t:'Merluza a la plancha con ensalada',d:'Ensalada completa · merluza a la plancha con limón · 1 rebanada de pan integral · yogur natural'},
+   {t:'Sopa de picadillo casera y huevo',d:'Caldo casero desgrasado sin pastilla, con 2 cucharadas de fideos integrales y huevo cocido · ensalada'},
+   {t:'Lenguado al horno con verduras',d:'Lenguado al horno · verduras asadas · 1 rebanada de pan integral'}],
+  [{t:'Tortilla de calabacín y cebolla',d:'Tortilla de 2 huevos con calabacín y cebolla, bien cuajada · ensalada de tomate · 1 rebanada de pan integral'},
+   {t:'Pisto con huevo',d:'Pisto casero · 1 huevo a la plancha bien hecho · 1 rebanada de pan integral'},
+   {t:'Brócoli salteado con pollo',d:'Brócoli salteado con ajo · pollo en tiras · 1 rebanada de pan integral'}],
+  [{t:'Crema de verduras y pollo a la plancha',d:'Crema de verduras sin nata ni patata en exceso · pollo a la plancha · 1 rebanada de pan integral · yogur natural'},
+   {t:'Salpicón de pescado',d:'Salpicón de merluza cocida con pimiento, cebolla y tomate · 1 rebanada de pan integral'},
+   {t:'Ensalada templada con salmón',d:'Ensalada de hojas con salmón al horno, tomate y nueces · 1 rebanada de pan integral'}],
+  [{t:'Sándwich caliente de pavo y queso',d:'Capricho sano de sábado: sándwich de pan integral con pavo y queso fresco, a la plancha · ensalada grande antes'},
+   {t:'Hamburguesa casera de pollo',d:'Hamburguesa casera de pollo bien hecha · ensalada · media rebanada de pan integral'},
+   {t:'Pizza casera de base integral',d:'Media pizza pequeña casera de base integral fina con verduras, tomate natural y queso · ensalada grande antes'}],
+  [{t:'Sopa de verduras y revuelto de champiñones',d:'Sopa de verduras casera · revuelto de 2 huevos con champiñones bien cuajado · 1 rebanada de pan integral'},
+   {t:'Pescado al horno con verduras',d:'Pescado blanco al horno · verduras asadas · 1 rebanada de pan integral'},
+   {t:'Ensalada de garbanzos templada',d:'Garbanzos cocidos (medio plato) con pimiento, cebolla, tomate y huevo cocido'}]]
+};
+const wdOf=d=>(d.getDay()+6)%7;
+const mOpts=(m,d)=>{const w=wdOf(d),p=semPar(d);if(MDIA[m])return(p?MDIA2:MDIA)[m][w];const P=MPOOL[m];return p?[P[7+w],P[7+(w+2)%7],P[(w+4)%7]]:[P[w],P[(w+2)%7],P[(w+4)%7]]};
+const mPick=(m,d)=>{const O=mOpts(m,d),k=key(d),V=st._veto||[],sel=((st[k]||{}).menu||{})[m];
+  if(sel!=null&&O[sel])return sel;const i=O.findIndex(o=>!V.includes(o.t));return i<0?0:i};
+function renderMenu(){const el=$('menuDia');if(!el)return;const hh=H(),diff=Math.round((cur-today)/864e5);
+  const hora={des:hh.des,com:hh.com,cen:hh.cen,mm:'11:30',mer:'18:00'};
+  $('menuTit').textContent=(diff===0?'Hoy':diff===1?'Mañana':diff===-1?'Ayer':DIAS[cur.getDay()][0].toUpperCase()+DIAS[cur.getDay()].slice(1)+' '+cur.getDate());
+  el.innerHTML=MSLOT.map(([m,n])=>{const O=mOpts(m,cur),i=mPick(m,cur),o=O[i],V=st._veto||[];
+    const alts=O.map((x,j)=>j===i?'':'<option value="'+j+'">'+esc(x.t)+(V.includes(x.t)?' (no te gusta)':'')+'</option>').join('');
+    return '<div class="mcard'+(m==='mm'||m==='mer'?' peq':'')+'"><div class="mh"><span>'+n+'</span><small>'+(m==='des'||m==='com'||m==='cen'?'hacia las '+hora[m]:'si tienes hambre')+'</small></div>'+
+     '<div class="mt">'+esc(o.t)+'</div><div class="md">'+esc(o.d)+'</div>'+
+     '<details class="nog"><summary>Esto no me gusta</summary><label>Cámbialo por:<select data-mm="'+m+'"><option value="">Elige otra opción…</option>'+alts+'</select></label>'+
+     '<label class="chkl"><input type="checkbox" data-veto="'+esc(o.t)+'"'+(V.includes(o.t)?' checked':'')+'> No me lo vuelvas a proponer</label></details></div>'}).join('');
+}
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.mm&&t.value!==''){const D=dOf(key(cur));D.menu=D.menu||{};D.menu[t.dataset.mm]=+t.value;save();renderMenu();renderSemana()}
+  else if(t.dataset.veto!=null){const V=st._veto=st._veto||[],x=t.dataset.veto,p=V.indexOf(x);if(t.checked&&p<0)V.push(x);if(!t.checked&&p>=0)V.splice(p,1);save();renderMenu();renderSemana()}});
+// ═══════════ MENÚ SEMANAL + LISTA DE LA COMPRA (añadido 22 dic 2026) ═══════════
+const ING={
+'Tostada con tomate y huevo':['pan integral','tomates','aceite de oliva virgen extra','huevos','leche semidesnatada','café'],
+'Yogur con avena, frutos rojos y nueces':['yogures naturales sin azúcar','copos de avena','frutos rojos','nueces','canela','café'],
+'Tostada con queso fresco y pavo':['pan integral','pechuga de pavo cocida baja en sal','queso fresco','aceite de oliva virgen extra','leche semidesnatada','café'],
+'Tortilla francesa con espinacas':['huevos','espinacas','pan integral','leche semidesnatada','café'],
+'Gachas de avena con cacao y canela':['copos de avena','leche semidesnatada','cacao puro 100 %','canela','nueces'],
+'Medio mollete con aceite y jamón cocido':['molletes integrales','aceite de oliva virgen extra','jamón cocido extra','leche semidesnatada','café'],
+'Tostada con requesón, canela y fresas':['pan integral','requesón','canela','fresas','leche semidesnatada','café'],
+'Una pieza de fruta y almendras':['manzanas, peras o naranjas','almendras naturales'],
+'Yogur natural':['yogures naturales sin azúcar','canela'],
+'Queso fresco con picos integrales':['queso fresco','picos o regañás integrales'],
+'Dos mandarinas y nueces':['mandarinas','nueces'],
+'Palitos de zanahoria con hummus':['zanahorias','pepinos','hummus'],
+'Kéfir o yogur con frutos rojos':['kéfir natural','frutos rojos'],
+'Fruta y un trocito de queso':['manzanas, peras o naranjas','queso semicurado'],
+'Yogur con cacao y canela':['yogures naturales sin azúcar','cacao puro 100 %','canela'],
+'Manzana asada con canela':['manzanas, peras o naranjas','nueces','canela'],
+'Infusión y un puñado de frutos secos':['infusiones de canela o rooibos','almendras naturales'],
+'Queso fresco con canela y fresas':['queso fresco batido','fresas','canela'],
+'Media tostada integral con aceite':['pan integral','aceite de oliva virgen extra','pechuga de pavo cocida baja en sal'],
+'Una pieza de fruta':['manzanas, peras o naranjas'],
+'Una onza de chocolate negro':['chocolate negro 85 % o más','leche semidesnatada'],
+'Lentejas estofadas con verduras':['lentejas','zanahorias','pimientos','cebollas','lechuga','fruta de temporada'],
+'Garbanzos con espinacas':['garbanzos','espinacas','huevos','lechuga','fruta de temporada'],
+'Alubias blancas con verduras':['alubias blancas','zanahorias','pimientos','cebollas','lechuga','fruta de temporada'],
+'Merluza al horno con patata panadera':['merluza','patatas','cebollas','pimientos','lechuga','tomates','yogures naturales sin azúcar'],
+'Dorada a la plancha con patata cocida':['dorada','patatas','calabacines','fruta de temporada'],
+'Bacalao fresco con pisto y arroz':['bacalao fresco o desalado','calabacines','pimientos','cebollas','tomates','arroz integral','fruta de temporada'],
+'Pollo al horno con arroz integral':['pollo (muslos o pechuga)','arroz integral','lechuga','tomates','fruta de temporada'],
+'Pavo a la plancha con quinoa y verduras':['pechuga de pavo fresca','quinoa','calabacines','pimientos','yogures naturales sin azúcar'],
+'Conejo al ajillo con patata cocida':['conejo','ajos','patatas','lechuga','fruta de temporada'],
+'Potaje de garbanzos con acelgas':['garbanzos','acelgas','zanahorias','lechuga','fruta de temporada'],
+'Puchero de pollo y verduras':['garbanzos','pollo (muslos o pechuga)','zanahorias','puerros','apio','patatas','fruta de temporada'],
+'Lentejas con arroz integral':['lentejas','arroz integral','zanahorias','cebollas','lechuga','fruta de temporada'],
+'Salmón al horno con verduras asadas':['salmón','calabacines','berenjenas','pimientos','pan integral','yogures naturales sin azúcar'],
+'Bonito encebollado con patata cocida':['bonito o atún fresco','cebollas','patatas','lechuga','fruta de temporada'],
+'Merluza en salsa verde con patata':['merluza','perejil','ajos','patatas','lechuga','fruta de temporada'],
+'Pasta integral con pollo y verduras':['pasta integral','pollo (muslos o pechuga)','calabacines','champiñones','lechuga','fruta de temporada'],
+'Arroz con pollo y verduras':['arroz integral','pollo (muslos o pechuga)','pimientos','judías verdes','lechuga','fruta de temporada'],
+'Pasta integral con atún y tomate':['pasta integral','atún al natural en lata','tomate triturado natural','lechuga','fruta de temporada'],
+'Pollo asado con patatas y ensalada':['pollo (muslos o pechuga)','patatas','lechuga','tomates','fruta de temporada'],
+'Ternera a la plancha con verduras':['ternera magra en filetes','calabacines','berenjenas','pan integral','fruta de temporada'],
+'Paella de pollo y verduras':['arroz integral','pollo (muslos o pechuga)','judías verdes','pimientos','tomates','lechuga','fruta de temporada'],
+'Crema de calabacín y tortilla francesa':['calabacines','cebollas','huevos','pan integral','yogures naturales sin azúcar'],
+'Revuelto de espárragos trigueros':['espárragos trigueros','huevos','lechuga','pan integral'],
+'Pescado blanco a la plancha con verduras':['merluza, gallo o lenguado','verduras para el vapor (brócoli, zanahoria)','pan integral'],
+'Judías verdes con patata y pavo':['judías verdes','patatas','pechuga de pavo fresca','yogures naturales sin azúcar'],
+'Menestra de verduras con huevo':['menestra de verduras','huevos','pan integral'],
+'Coliflor gratinada con queso y pollo':['coliflor','queso rallado','pollo (muslos o pechuga)','pan integral'],
+'Merluza a la plancha con ensalada':['merluza','lechuga','tomates','limones','pan integral','yogures naturales sin azúcar'],
+'Sopa de picadillo casera y huevo':['huesos y carcasa de pollo para caldo','fideos integrales','huevos','lechuga'],
+'Lenguado al horno con verduras':['lenguado','calabacines','pimientos','pan integral'],
+'Tortilla de calabacín y cebolla':['huevos','calabacines','cebollas','tomates','pan integral'],
+'Pisto con huevo':['calabacines','pimientos','cebollas','tomates','huevos','pan integral'],
+'Brócoli salteado con pollo':['brócoli','ajos','pollo (muslos o pechuga)','pan integral'],
+'Crema de verduras y pollo a la plancha':['verduras para crema (calabacín, puerro, zanahoria)','pollo (muslos o pechuga)','pan integral','yogures naturales sin azúcar'],
+'Salpicón de pescado':['merluza','pimientos','cebollas','tomates','pan integral'],
+'Ensalada templada con salmón':['salmón','lechuga','tomates','nueces','pan integral'],
+'Sándwich caliente de pavo y queso':['pan integral','pechuga de pavo cocida baja en sal','queso fresco','lechuga','tomates'],
+'Hamburguesa casera de pollo':['pollo picado','lechuga','tomates','pan integral'],
+'Pizza casera de base integral':['base de pizza integral fina','tomate triturado natural','queso rallado','calabacines','pimientos','champiñones','lechuga'],
+'Sopa de verduras y revuelto de champiñones':['verduras para sopa (puerro, zanahoria, apio)','huevos','champiñones','pan integral'],
+'Pescado al horno con verduras':['merluza, gallo o lenguado','calabacines','pimientos','pan integral'],
+'Ensalada de garbanzos templada':['garbanzos','pimientos','cebollas','tomates','huevos']
+};
+const CATS=[['🍮 Dulces caseros para preparar',/ver receta/],['🥬 Fruta y verdura',/tomate(s)?$|cherry|calabaza|\bcol\b|guisantes|setas|hierbabuena|frutos rojos|espinacas|fresas|manzanas|mandarinas|zanahorias|pepinos|lechuga|cebollas|pimientos|ajos|calabacines|berenjenas|champiñones|judías verdes|patatas|acelgas|perejil|limones|coliflor|brócoli|espárragos|puerros|apio|verduras|menestra|fruta de temporada/],
+ ['🐟 Carne, pescado y huevos',/huevos|pavo|jamón|merluza|dorada|bacalao|pollo|conejo|salmón|bonito|ternera|lenguado|gallo/],
+ ['🧀 Lácteos',/leche|yogur|queso|requesón|kéfir/],
+ ['🫘 Despensa',/./]];
+const lunesDe=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const semDias=()=>{const l=lunesDe(cur);return Array.from({length:7},(_,i)=>{const d=new Date(l);d.setDate(l.getDate()+i);return d})};
+const wkKey=()=>key(lunesDe(cur));
+const semOpen=new Set();
+document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('.sday>summary');if(!sm)return;const t=sm.parentNode;t.open?semOpen.delete(t.dataset.k):semOpen.add(t.dataset.k)},true);
+const diasCompra=()=>{const D=semDias(),F=D.filter(d=>key(d)>=TK());return F.length?F:D};
+function listaCompra(){const cnt={};diasCompra().forEach(d=>MSLOT.forEach(([m])=>{const o=mOpts(m,d)[mPick(m,d)];(ING[o.t]||[]).forEach(x=>{cnt[x]=(cnt[x]||0)+1;if(RECI[x]&&cnt[x]===1)RECI[x].forEach(y=>cnt[y]=(cnt[y]||0)+1)})}));
+  const out=CATS.map(([n])=>[n,[]]);Object.keys(cnt).sort((a,b)=>a.localeCompare(b,'es')).forEach(x=>{const i=CATS.findIndex(([,re])=>re.test(x));out[i][1].push([x,cnt[x]])});return out.filter(g=>g[1].length)}
+function textoCompra(){const D=diasCompra(),f=d=>d.getDate()+' de '+MESES[d.getMonth()];
+  return '🛒 *Lista de la compra de Andrés*\nDel '+f(D[0])+' al '+f(D[D.length-1])+'\n\n'+listaCompra().map(([n,L])=>'*'+n+'*\n'+L.map(([x,c])=>'• '+x+(c>1?' (para '+c+' comidas)':'')).join('\n')).join('\n\n')+'\n\nAntes de comprar, mira lo que ya hay en casa 😉'}
+function renderSemana(){const el=$('menuSem');if(!el)return;const D=semDias(),wk=wkKey(),G=(st._menuGuard||{})[wk],tk=TK();
+  $('semTit').textContent=(semPar(cur)?'· menú 2 · ':'· menú 1 · ')+'del '+D[0].getDate()+' '+MESES[D[0].getMonth()].slice(0,3)+' al '+D[6].getDate()+' '+MESES[D[6].getMonth()].slice(0,3);
+  el.innerHTML=D.map(d=>{const k=key(d);return '<details class="sday" data-k="'+k+'"'+(semOpen.has(k)||(!D.some(x=>semOpen.has(key(x)))&&k===key(cur))?' open':'')+'><summary>'+DIAS[d.getDay()][0].toUpperCase()+DIAS[d.getDay()].slice(1)+' '+d.getDate()+(k===tk?' · hoy':'')+'</summary>'+
+    MSLOT.map(([m,n])=>{const O=mOpts(m,d),i=mPick(m,d);return '<div class="srow"><span>'+n+'</span><b>'+esc(O[i].t)+'</b><select data-ws="'+m+'" data-wk="'+k+'" aria-label="Cambiar '+n+'"><option value="">Cambiar por…</option>'+O.map((x,j)=>j===i?'':'<option value="'+j+'">'+esc(x.t)+'</option>').join('')+'</select></div>'}).join('')+'</details>'}).join('');
+  $('semEstado').innerHTML=G?'✓ Menú guardado. Si cambias algo, vuelve a guardarlo.':'Revisa los platos, cambia los que no te gusten y pulsa «Guardar mi menú».';
+  const L=$('compraBox');if(!G){L.style.display='none';return}L.style.display='block';
+  $('compraLista').innerHTML=listaCompra().map(([n,I])=>'<h4>'+n+'</h4><ul>'+I.map(([x,c])=>'<li>'+esc(x)+(c>1?' <small>· '+c+' comidas</small>':'')+'</li>').join('')+'</ul>').join('');
+  $('compraWa').href='https://wa.me/?text='+encodeURIComponent(textoCompra())}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.ws||t.value==='')return;const D=dOf(t.dataset.wk);D.menu=D.menu||{};D.menu[t.dataset.ws]=+t.value;
+  if(st._menuGuard)delete st._menuGuard[wkKey()];save();renderMenu();renderSemana()});
+document.addEventListener('click',e=>{if(e.target.id==='semGuardar'){st._menuGuard=st._menuGuard||{};st._menuGuard[wkKey()]=Date.now();save();renderSemana();setTimeout(()=>$('compraBox').scrollIntoView({behavior:'smooth',block:'start'}),60)}
+  if(e.target.id==='compraCopiar'){const t=textoCompra();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{e.target.textContent='✓ Copiada'},()=>{e.target.textContent='No se pudo copiar'})}});
+// ═══════════ SEMANA 2 DEL MENÚ + DULCES SANOS (añadido 23 dic 2026) ═══════════
+MPOOL.des.push(
+  {t:'Tortitas de avena con fresas y canela',d:'2 tortitas pequeñas hechas con 1 huevo y 3 cucharadas de copos de avena, a la sartén con unas gotas de aceite · fresas en láminas y canela por encima · café con leche sin azúcar'},
+  {t:'Tostada con queso batido y manzana asada',d:'1 rebanada de pan integral · 2 cucharadas de queso fresco batido · media manzana asada en láminas con canela · café con leche sin azúcar'},
+  {t:'Yogur griego con pera, nueces y canela',d:'1 yogur griego natural sin azúcar · media pera en trocitos · 3 nueces · canela · café o infusión sin azúcar'},
+  {t:'Gachas de avena con manzana y canela',d:'30 g de copos de avena cocidos en leche semidesnatada con media manzana rallada y canela. Sin azúcar ni miel'},
+  {t:'Bizcocho casero de avena con café con leche',d:'1 trozo de bizcocho casero de avena y manzana sin azúcar (receta abajo) · 1 huevo cocido · café con leche sin azúcar'},
+  {t:'Tostada con tomate y atún',d:'1 rebanada de pan integral con aceite y tomate rallado · media lata de atún al natural · café con leche sin azúcar'},
+  {t:'Tostada con crema de cacahuete y fresas',d:'1 rebanada de pan integral · 1 cucharadita de crema de cacahuete 100 % (sin azúcar) · fresas en láminas · café con leche sin azúcar'});
+MPOOL.mm.push(
+  {t:'Yogur griego con canela',d:'1 yogur griego natural sin azúcar con canela'},
+  {t:'Naranja y almendras',d:'1 naranja (dulce, nunca amarga) · 4 almendras'},
+  {t:'Un huevo cocido',d:'1 huevo cocido con una pizca de pimentón'},
+  {t:'Tomates cherry con queso fresco',d:'6 tomates cherry · 40 g de queso fresco'},
+  {t:'Mandarina y nueces',d:'1 mandarina · 3 nueces'},
+  {t:'Pepino con queso fresco batido',d:'Medio pepino en rodajas · 2 cucharadas de queso fresco batido con orégano'},
+  {t:'Infusión con dos picos y queso',d:'Infusión sin azúcar · 2 picos integrales · 1 trocito de queso fresco'});
+MPOOL.mer.push(
+  {t:'Mousse de yogur y cacao',d:'Yogur griego natural batido con 1 cucharadita de cacao puro 100 %, canela y unas gotas de stevia. 15 minutos en la nevera: parece un postre de chocolate'},
+  {t:'Pera al horno con canela y nueces',d:'1 pera asada con canela, sin azúcar, con 2 nueces picadas por encima'},
+  {t:'Natillas caseras sin azúcar',d:'1 vasito pequeño de natillas caseras con stevia y canela (receta abajo)'},
+  {t:'Flan casero sin azúcar',d:'1 flan casero pequeño hecho con stevia (receta abajo), sin caramelo'},
+  {t:'Trocito de bizcocho de avena y manzana',d:'1 trozo de bizcocho casero sin azúcar (receta abajo) con un café con leche'},
+  {t:'Fresas con yogur griego y cacao',d:'Un puñado de fresas con 1 yogur griego natural y una pizca de cacao puro'},
+  {t:'Gelatina sin azúcar con frutos rojos',d:'1 gelatina sin azúcar con un puñado de frutos rojos por encima'});
+const MDIA2={
+ com:[
+  [{t:'Potaje de garbanzos con bacalao y espinacas',d:'El potaje de vigilia de siempre: 1 plato hondo no muy lleno de garbanzos con bacalao desalado y espinacas · fruta pequeña de postre'},
+   {t:'Lentejas con calabaza y verduras',d:'1 plato hondo no muy lleno de lentejas con calabaza, zanahoria y pimiento · ensalada antes · fruta pequeña'},
+   {t:'Alubias pintas con verduras',d:'1 plato hondo no muy lleno de alubias pintas guisadas con verduras, sin chorizo · ensalada antes · fruta pequeña'}],
+  [{t:'Berza ligera de garbanzos y verduras',d:'Berza andaluza en versión ligera: garbanzos, judías verdes, calabaza y col, sin tocino ni morcilla · fruta pequeña'},
+   {t:'Cocido ligero con pollo',d:'Garbanzos, pollo sin piel, zanahoria, puerro y patata pequeña, sin tocino · el caldo, desgrasado · fruta pequeña'},
+   {t:'Guiso de patatas con merluza',d:'1 plato hondo no muy lleno: patata pequeña, merluza, pimiento y cebolla · ensalada antes · fruta pequeña'}],
+  [{t:'Arroz caldoso de pollo y verduras',d:'1 plato hondo no muy lleno de arroz caldoso con pollo, judías verdes y pimiento (sin marisco) · ensalada antes · fruta pequeña'},
+   {t:'Fideos caldosos con merluza',d:'1 plato hondo no muy lleno de fideos integrales caldosos con merluza y verduras · ensalada antes · fruta pequeña'},
+   {t:'Guiso de pavo con verduras',d:'Pavo en trozos guisado con zanahoria, guisantes y 1 patata pequeña · ensalada antes · yogur natural'}],
+  [{t:'Lentejas a la jardinera',d:'1 plato hondo no muy lleno de lentejas con guisantes, zanahoria y judías verdes · ensalada antes · fruta pequeña'},
+   {t:'Alubias blancas con acelgas',d:'1 plato hondo no muy lleno de alubias blancas con acelgas y zanahoria · ensalada antes · fruta pequeña'},
+   {t:'Sopa de pescado con fideos',d:'Sopa casera de merluza con 2 cucharadas de fideos integrales y verduras, más un filete de pescado a la plancha · fruta pequeña'}],
+  [{t:'Bacalao con tomate y patata cocida',d:'Bacalao fresco o desalado con tomate natural casero · 1 patata pequeña cocida · ensalada · fruta pequeña'},
+   {t:'Salmón con lentejas templadas',d:'Salmón a la plancha · medio plato de lentejas templadas con cebolla y pimiento · yogur natural'},
+   {t:'Dorada al horno con verduras',d:'Dorada al horno sobre cebolla, pimiento y 1 patata pequeña en rodajas · ensalada · fruta pequeña'}],
+  [{t:'Albóndigas de pollo en salsa de tomate',d:'Albóndigas caseras de pollo en salsa de tomate natural · 3 cucharadas de arroz integral · ensalada antes · fruta pequeña'},
+   {t:'Pollo en pepitoria ligero con arroz',d:'Pollo sin piel en salsa de almendras y huevo cocido, con poco aceite · 3 cucharadas de arroz integral · fruta pequeña'},
+   {t:'Guisantes con huevo y jamón cocido',d:'Guisantes salteados con cebolla y un poco de jamón cocido · 1 huevo escalfado bien hecho · 1 rebanada de pan integral · fruta pequeña'}],
+  [{t:'Caldereta de pavo con verduras',d:'Comida de domingo: caldereta de pavo con pimiento, cebolla, zanahoria y 1 patata pequeña · ensalada grande antes · natillas caseras sin azúcar de postre'},
+   {t:'Pollo al limón con patatas panaderas',d:'Pollo sin piel al horno con limón y ajo · 1 patata pequeña panadera · ensalada · flan casero sin azúcar de postre'},
+   {t:'Arroz al horno con pollo y garbanzos',d:'1 plato llano poco lleno de arroz al horno con pollo, garbanzos y tomate (sin morcilla ni tocino) · ensalada antes · fruta pequeña'}]],
+ cen:[
+  [{t:'Crema de calabaza y tortilla de espinacas',d:'Crema de calabaza sin nata · tortilla de 2 huevos con espinacas, bien cuajada · 1 rebanada de pan integral'},
+   {t:'Sopa de verduras con huevo',d:'Sopa casera de verduras con 1 huevo cocido picado · 1 rebanada de pan integral'},
+   {t:'Merluza al vapor con verduras',d:'Merluza al vapor con calabacín y zanahoria · un hilo de aceite · 1 rebanada de pan integral'}],
+  [{t:'Caldo de puchero con hierbabuena y pollo',d:'Una taza de caldo de puchero desgrasado con hierbabuena · pollo desmigado con ensalada · 1 rebanada de pan integral'},
+   {t:'Pescado blanco al horno con calabacín',d:'Pescado blanco al horno con calabacín y cebolla · 1 rebanada de pan integral'},
+   {t:'Revuelto de setas',d:'Revuelto de 2 huevos con setas, bien cuajado · ensalada · 1 rebanada de pan integral'}],
+  [{t:'Pisto con pollo',d:'Pisto casero de calabacín, pimiento y tomate · pollo en tiras a la plancha · 1 rebanada de pan integral'},
+   {t:'Trocito de tortilla de patatas con ensalada',d:'Un trozo pequeño de tortilla de patatas casera, bien cuajada · ensalada grande · sin pan'},
+   {t:'Huevos rellenos de atún con yogur',d:'2 huevos cocidos rellenos de atún al natural con yogur natural (en vez de mayonesa) · ensalada'}],
+  [{t:'Crema de puerros y pavo a la plancha',d:'Crema de puerros sin nata · pechuga de pavo a la plancha · 1 rebanada de pan integral'},
+   {t:'Tortilla de champiñones',d:'Tortilla de 2 huevos con champiñones, bien cuajada · ensalada de tomate · 1 rebanada de pan integral'},
+   {t:'Sopa de pescado ligera',d:'Sopa casera de merluza y verduras, sin pan frito · 1 rebanada de pan integral'}],
+  [{t:'Bacalao a la plancha con pimientos asados',d:'Bacalao fresco a la plancha · pimientos asados · 1 rebanada de pan integral'},
+   {t:'Lenguado al limón con verduras',d:'Lenguado a la plancha con limón · verduras al vapor · 1 rebanada de pan integral'},
+   {t:'Tortilla francesa con pisto',d:'Tortilla francesa de 2 huevos bien cuajada · un poco de pisto · 1 rebanada de pan integral'}],
+  [{t:'Pan con tomate y tortilla francesa',d:'Cena tranquila de sábado: 1 rebanada de pan integral con tomate y aceite · tortilla francesa de 2 huevos · ensalada'},
+   {t:'Wrap integral de pollo y verduras',d:'1 tortilla integral de trigo rellena de pollo a la plancha, lechuga, tomate y pimiento'},
+   {t:'Huevos al plato con tomate y guisantes',d:'2 huevos al horno, bien cuajados, sobre tomate natural y guisantes · 1 rebanada de pan integral'}],
+  [{t:'Sopa de picadillo con pollo',d:'Caldo casero desgrasado con huevo cocido, pollo desmigado y 2 cucharadas de fideos integrales · ensalada'},
+   {t:'Crema de champiñones con pollo',d:'Crema de champiñones sin nata · pollo a la plancha · 1 rebanada de pan integral'},
+   {t:'Ensalada de lentejas templada',d:'Medio plato de lentejas templadas con tomate, pimiento, cebolla y huevo cocido'}]]
+};
+Object.assign(ING,{
+'Tortitas de avena con fresas y canela':['huevos','copos de avena','fresas','canela','aceite de oliva virgen extra','leche semidesnatada','café'],
+'Tostada con queso batido y manzana asada':['pan integral','queso fresco batido','manzanas, peras o naranjas','canela','leche semidesnatada','café'],
+'Yogur griego con pera, nueces y canela':['yogures griegos naturales sin azúcar','manzanas, peras o naranjas','nueces','canela','café'],
+'Gachas de avena con manzana y canela':['copos de avena','leche semidesnatada','manzanas, peras o naranjas','canela'],
+'Bizcocho casero de avena con café con leche':['bizcocho casero de avena (ver receta)','huevos','leche semidesnatada','café'],
+'Tostada con tomate y atún':['pan integral','tomates','aceite de oliva virgen extra','atún al natural en lata','leche semidesnatada','café'],
+'Tostada con crema de cacahuete y fresas':['pan integral','crema de cacahuete 100 %','fresas','leche semidesnatada','café'],
+'Yogur griego con canela':['yogures griegos naturales sin azúcar','canela'],
+'Naranja y almendras':['manzanas, peras o naranjas','almendras naturales'],
+'Un huevo cocido':['huevos','pimentón'],
+'Tomates cherry con queso fresco':['tomates cherry','queso fresco'],
+'Mandarina y nueces':['mandarinas','nueces'],
+'Pepino con queso fresco batido':['pepinos','queso fresco batido','orégano'],
+'Infusión con dos picos y queso':['infusiones de canela o rooibos','picos o regañás integrales','queso fresco'],
+'Mousse de yogur y cacao':['yogures griegos naturales sin azúcar','cacao puro 100 %','canela','stevia líquida pura'],
+'Pera al horno con canela y nueces':['manzanas, peras o naranjas','canela','nueces'],
+'Natillas caseras sin azúcar':['natillas caseras (ver receta)'],
+'Flan casero sin azúcar':['flan casero (ver receta)'],
+'Trocito de bizcocho de avena y manzana':['bizcocho casero de avena (ver receta)','leche semidesnatada','café'],
+'Fresas con yogur griego y cacao':['fresas','yogures griegos naturales sin azúcar','cacao puro 100 %'],
+'Gelatina sin azúcar con frutos rojos':['gelatinas sin azúcar','frutos rojos'],
+'Potaje de garbanzos con bacalao y espinacas':['garbanzos','bacalao fresco o desalado','espinacas','fruta de temporada'],
+'Lentejas con calabaza y verduras':['lentejas','calabaza','zanahorias','pimientos','lechuga','fruta de temporada'],
+'Alubias pintas con verduras':['alubias pintas','zanahorias','pimientos','cebollas','lechuga','fruta de temporada'],
+'Berza ligera de garbanzos y verduras':['garbanzos','judías verdes','calabaza','col','fruta de temporada'],
+'Cocido ligero con pollo':['garbanzos','pollo (muslos o pechuga)','zanahorias','puerros','patatas','fruta de temporada'],
+'Guiso de patatas con merluza':['patatas','merluza','pimientos','cebollas','lechuga','fruta de temporada'],
+'Arroz caldoso de pollo y verduras':['arroz integral','pollo (muslos o pechuga)','judías verdes','pimientos','lechuga','fruta de temporada'],
+'Fideos caldosos con merluza':['fideos integrales','merluza','zanahorias','pimientos','lechuga','fruta de temporada'],
+'Guiso de pavo con verduras':['pavo en trozos','zanahorias','guisantes','patatas','lechuga','yogures naturales sin azúcar'],
+'Lentejas a la jardinera':['lentejas','guisantes','zanahorias','judías verdes','lechuga','fruta de temporada'],
+'Alubias blancas con acelgas':['alubias blancas','acelgas','zanahorias','lechuga','fruta de temporada'],
+'Sopa de pescado con fideos':['merluza','fideos integrales','zanahorias','puerros','fruta de temporada'],
+'Bacalao con tomate y patata cocida':['bacalao fresco o desalado','tomate triturado natural','patatas','lechuga','fruta de temporada'],
+'Salmón con lentejas templadas':['salmón','lentejas','cebollas','pimientos','yogures naturales sin azúcar'],
+'Dorada al horno con verduras':['dorada','cebollas','pimientos','patatas','lechuga','fruta de temporada'],
+'Albóndigas de pollo en salsa de tomate':['pollo picado','huevos','tomate triturado natural','arroz integral','lechuga','fruta de temporada'],
+'Pollo en pepitoria ligero con arroz':['pollo (muslos o pechuga)','almendras naturales','huevos','arroz integral','fruta de temporada'],
+'Guisantes con huevo y jamón cocido':['guisantes','cebollas','jamón cocido extra','huevos','pan integral','fruta de temporada'],
+'Caldereta de pavo con verduras':['pavo en trozos','pimientos','cebollas','zanahorias','patatas','lechuga','natillas caseras (ver receta)'],
+'Pollo al limón con patatas panaderas':['pollo (muslos o pechuga)','limones','ajos','patatas','lechuga','flan casero (ver receta)'],
+'Arroz al horno con pollo y garbanzos':['arroz integral','pollo (muslos o pechuga)','garbanzos','tomates','lechuga','fruta de temporada'],
+'Crema de calabaza y tortilla de espinacas':['calabaza','cebollas','huevos','espinacas','pan integral'],
+'Sopa de verduras con huevo':['verduras para sopa (puerro, zanahoria, apio)','huevos','pan integral'],
+'Merluza al vapor con verduras':['merluza','calabacines','zanahorias','pan integral'],
+'Caldo de puchero con hierbabuena y pollo':['huesos y carcasa de pollo para caldo','hierbabuena','pollo (muslos o pechuga)','lechuga','pan integral'],
+'Pescado blanco al horno con calabacín':['merluza, gallo o lenguado','calabacines','cebollas','pan integral'],
+'Revuelto de setas':['huevos','setas','lechuga','pan integral'],
+'Pisto con pollo':['calabacines','pimientos','tomates','cebollas','pollo (muslos o pechuga)','pan integral'],
+'Trocito de tortilla de patatas con ensalada':['huevos','patatas','cebollas','lechuga','tomates'],
+'Huevos rellenos de atún con yogur':['huevos','atún al natural en lata','yogures naturales sin azúcar','lechuga'],
+'Crema de puerros y pavo a la plancha':['puerros','patatas','pechuga de pavo fresca','pan integral'],
+'Tortilla de champiñones':['huevos','champiñones','tomates','pan integral'],
+'Sopa de pescado ligera':['merluza','verduras para sopa (puerro, zanahoria, apio)','pan integral'],
+'Bacalao a la plancha con pimientos asados':['bacalao fresco o desalado','pimientos','pan integral'],
+'Lenguado al limón con verduras':['lenguado','limones','verduras para el vapor (brócoli, zanahoria)','pan integral'],
+'Tortilla francesa con pisto':['huevos','calabacines','pimientos','tomates','pan integral'],
+'Pan con tomate y tortilla francesa':['pan integral','tomates','aceite de oliva virgen extra','huevos','lechuga'],
+'Wrap integral de pollo y verduras':['tortillas integrales de trigo','pollo (muslos o pechuga)','lechuga','tomates','pimientos'],
+'Huevos al plato con tomate y guisantes':['huevos','tomate triturado natural','guisantes','pan integral'],
+'Sopa de picadillo con pollo':['huesos y carcasa de pollo para caldo','huevos','pollo (muslos o pechuga)','fideos integrales','lechuga'],
+'Crema de champiñones con pollo':['champiñones','cebollas','pollo (muslos o pechuga)','pan integral'],
+'Ensalada de lentejas templada':['lentejas','tomates','pimientos','cebollas','huevos']
+});
+const RIF=new Date('2026-12-21T12:00');
+const semPar=d=>{const n=Math.round((lunesDe(d)-lunesDe(RIF))/6048e5);return ((n%2)+2)%2};
+const RECI={'natillas caseras (ver receta)':['leche semidesnatada','huevos','maicena','canela en rama','limones','stevia líquida pura'],
+ 'flan casero (ver receta)':['huevos','leche semidesnatada','esencia de vainilla','stevia líquida pura'],
+ 'bizcocho casero de avena (ver receta)':['huevos','manzanas, peras o naranjas','copos de avena','yogures naturales sin azúcar','levadura química','aceite de oliva virgen extra','canela']};
+function render(){
+  const k=key(cur),D=day(),list=tomas(cur),isT=k===key(today);
+  const diff=Math.round((cur-today)/864e5);
+  $('dlabel').innerHTML=(isT?'Hoy':diff===1?'Mañana':diff===-1?'Ayer':DIAS[cur.getDay()][0].toUpperCase()+DIAS[cur.getDay()].slice(1))+'<small>'+DIAS[cur.getDay()]+', '+cur.getDate()+' de '+MESES[cur.getMonth()]+'</small>';
+  const h=new Date().getHours();
+  $('fraseT').textContent=frase();
+  document.querySelector('.hi').textContent=(h<13?'Buenos días':h<21?'Buenas tardes':'Buenas noches')+', Andrés';
+  const mn=new Date(cur);mn.setDate(mn.getDate()+1);const k2=key(mn),Hh=hechas();
+  const rit=EV.find(e=>e.r&&(e.d===k||e.d===k2));let ritHTML='';
+  if(rit&&!Hh.includes('f'+rit.d)){const hoyR=rit.d===k,D0=dOf(rit.d);D0.bolsa=D0.bolsa||{};
+    ritHTML='<div class="rit"><div class="rbig">'+(hoyR?'Hoy tienes inmunoterapia':'Mañana tienes inmunoterapia')+'</div><div class="rsub">'+esc(rit.t)+' · unas 4 horas en el hospital</div>'+
+     '<div class="rh">'+(hoyR?'Qué llevar':'Prepara la bolsa esta noche')+'</div><div class="bolsa">'+BOLSA.map((b,i)=>'<button data-ses="'+rit.d+'" data-bol="'+i+'" class="'+(D0.bolsa[i]?'on':'')+'">'+(D0.bolsa[i]?'✓ ':'')+b+'</button>').join('')+'</div>'+
+     '<div class="rh">Comidas y azúcar ese día</div><ul>'+RITCONS.map(t=>'<li>'+t+'</li>').join('')+'</ul>'+
+     '<div class="ralert">Durante la sesión, avisa enseguida a la enfermera si notas picor, escalofríos, fiebre, falta de aire, mareo o la cara hinchada.</div></div>'}
+  let bn=todasCitas().filter(c=>!Hh.includes(c.id)&&(c.d===k||c.d===k2)&&!c.r).map(c=>'<div class="banner ri"><span class="ico">'+(c.r?'R':'!')+'</span><div><strong>'+(c.d===k?'Hoy':'Mañana')+': '+esc(c.t)+(c.h?' a las '+esc(c.h):'')+'</strong>'+esc(c.s||'')+(c.r&&c.d===k?'. Lleva la lista de medicación y algo de comer.':'')+'</div></div>').join('');
+  const M=(st._mes||{})[mesK(cur)]||{},faltan=MENS.filter(x=>!M[x.id]);
+  if(cur.getDate()<=7&&faltan.length)bn='<div class="banner ri"><span class="ico">!</span><div><strong>Principio de mes: '+faltan.map(x=>x.n).join(' y ')+'</strong>Cuando lo tomes, márcalo en la pestaña Citas.</div></div>'+bn;
+  if(st._calH&&st._calH!==JSON.stringify(H())&&key(cur)===TK())bn='<div class="banner ri"><span class="ico">!</span><div><strong>Has cambiado tus horas de comida</strong>Actualiza los avisos de tu calendario en la pestaña Citas, y borra los antiguos para que no se repitan.</div></div>'+bn;
+  $('banner').innerHTML=ritHTML+bn;
+  let html='',last='';
+  for(const m of list){
+    if(m.f!==last){const mr=Object.keys(COMIDAS).find(r=>COMIDAS[r]===m.f);html+='<div class="franja"><h2>'+m.f+'</h2><span>'+(mr?'a las '+H()[mr]:m.h)+'</span></div>';last=m.f}
+    const ok=D.done[m.id],miss=!ok&&esOlvido(k,m.h);
+    html+='<div class="toma'+(ok?' ok':'')+(miss?' miss':'')+(m.ins?' glu':'')+'"><div><div class="hr">'+m.h+(miss?' · <span class="mtag">Sin marcar</span>':'')+'</div><div class="nm">'+m.n+'</div><div class="ds">'+m.d+'</div>'+(m.nt?'<div class="nt">'+m.nt+'</div>':'')+(m.tip&&!ok?'<div class="tip">'+m.tip+'</div>':'')+'</div><button class="chk" data-id="'+m.id+'" aria-label="Marcar '+m.n+'">'+tick+'</button>';
+    if(m.ins){const r=m.ins,g=D.g[r]||'',u=D.u[r],n=parseInt(g,10);
+      html+='<div class="ins one"><label>Tu glucosa ahora (mg/dl)<input inputmode="numeric" data-g="'+r+'" value="'+esc(g)+'" placeholder="Escríbela aquí"></label></div>';
+      if(n>0&&nueva(k)){const ud=n>=80?unidades(n,r,k):0,puesta=u!==undefined&&u!=='',ti=(D.ti||{})[r],p2=(D.p2||{})[r]||'';
+        if(n<70)html+='<div class="warn">Glucosa baja: NO te pongas insulina. Tómate ahora un sobre de azúcar disuelto en agua y vuelve a medirte pasada media hora.</div>';
+        else if(n<80)html+='<div class="warn">Entre 70 y 79: no te pongas insulina.</div>';
+        else{
+          html+='<div class="dosis'+(puesta?' hecha':'')+'"><div class="ud">'+ud+' unidades</div><div class="ux">de Lispro · tabla '+(r==='cen'?'de la cena':'del desayuno y la comida')+' para '+(n>350?'más de 350':n+' mg/dl')+(n>=80&&n<=130?' · estás en tu objetivo (80–130)':'')+'</div>'+
+            (puesta?'<div class="ok2">✓ Puestas a las '+(ti?hmOf(ti):'')+'</div>':'<button class="btn" data-pon="'+r+'" data-ud="'+ud+'" data-id="'+m.id+'">Me las he puesto</button>')+'</div>';
+          if(puesta&&ti)html+='<div class="re hecha"><div class="rt">Come a las '+hmOf(ti+9e5)+'</div><div class="rs">Un cuarto de hora después de la insulina. Vuelve aquí a las <b>'+hmOf(ti+9e5+72e5)+'</b> para apuntar tu azúcar de las 2 horas.</div></div>'}
+        if(n>=70){const eat=ti?ti+9e5:null;
+          html+='<div class="ins one p2"><label>Glucosa 2 horas después de comer (mg/dl)'+(eat&&!p2?' · a las '+hmOf(eat+72e5):'')+'<input inputmode="numeric" data-p2="'+r+'" value="'+esc(p2)+'" placeholder="Escríbela aquí"></label></div>';
+          const n2=parseInt(p2,10);if(n2>0&&n2<70)html+='<div class="warn">Glucosa baja: tómate ahora un sobre de azúcar disuelto en agua y vuelve a medirte pasada media hora.</div>'}
+      }
+      else if(n>0){const ud=unidades(n),puesta=u!==undefined&&u!=='',ti=(D.ti||{})[r];
+        if(n<70)html+='<div class="warn">Glucosa baja: toma azúcar ahora (un zumo o dos sobres de azúcar), no te pongas insulina y avisa a tu médica.</div>';
+        else{
+          html+='<div class="dosis'+(puesta?' hecha':'')+'"><div class="ud">'+(ud?ud+' unidades':'Sin insulina')+'</div><div class="ux">'+(ud?'de Lispro · según tu pauta para '+(n>350?'más de 350':n+' mg/dl'):'Menos de 200: no hace falta insulina, puedes comer')+'</div>'+
+            (puesta?'<div class="ok2">'+(ud?'✓ Puestas a las '+(ti?hmOf(ti):''):'✓ Hecho')+'</div>':'<button class="btn" data-pon="'+r+'" data-ud="'+ud+'" data-id="'+m.id+'">'+(ud?'Me las he puesto':'Entendido')+'</button>')+'</div>';
+          if(puesta&&ud>0&&ti){
+            if(n<=350){html+='<div class="re hecha"><div class="rt">Come a las '+hmOf(ti+18e5)+'</div><div class="rs">Media hora después de ponerte la insulina ya puedes comer.</div></div>'}
+            else{const R=(D.gr||{})[r]||[],v2=R[0],n2=v2?parseInt(v2.v,10):0,u2=(D.u2||{})[r],ti2=(D.ti2||{})[r];
+              html+='<div class="re'+(v2?' hecha':'')+'"><div class="rt">Espera y vuelve a medirte a las '+hmOf(ti+18e5)+'</div><div class="rs">Con más de 350, tu pauta dice: 10 unidades, esperar media hora, volver a medirte y ponerte lo que toque. Comes media hora después.</div>';
+              if(!v2)html+='<label>Glucosa a la media hora (mg/dl)<input inputmode="numeric" data-gn="'+r+'" placeholder="Escríbela aquí"></label>';
+              else{const ud2=unidades(n2);
+                html+='<div class="rlist"><span class="'+(n2>200?'alta':'')+'">'+hmOf(v2.t)+' · <b>'+esc(v2.v)+'</b></span></div>';
+                if(n2<70)html+='<div class="warn">Glucosa baja: toma azúcar ahora y avisa a tu médica. No te pongas más insulina.</div>';
+                else if(!ud2)html+='<div class="rok">✓ Ya ha bajado de 200: no hace falta más insulina. Puedes comer.</div>';
+                else if(u2===undefined)html+='<div class="dosis"><div class="ud">'+ud2+' unidades</div><div class="ux">segunda dosis según tu pauta para '+(n2>350?'más de 350':n2+' mg/dl')+'</div><button class="btn" data-pon2="'+r+'" data-ud="'+ud2+'">Me las he puesto</button></div>';
+                else html+='<div class="rok">✓ '+u2+' unidades puestas a las '+hmOf(ti2)+'. Come a las '+hmOf(ti2+18e5)+'.</div>';
+                html+='<button class="mini" data-gdel="'+r+'">Corregir esta medición</button>'}
+              html+='</div>'}
+          }
+        }
+      }}
+    html+='</div>';
+  }
+  $('lista').innerHTML=html;
+  const done=list.filter(m=>D.done[m.id]).length;
+  $('cnt').innerHTML=done+'/'+list.length+'<small>tomas</small>';
+  $('arc').style.strokeDashoffset=326.7*(1-done/list.length);
+  const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const pend=list.filter(m=>!D.done[m.id]);
+  let nx=isT?(pend.find(m=>m.h>=hm)||pend[0]):pend[0];
+  $('next').innerHTML=!pend.length?'<div class="t">Día completo</div><div class="n">¡Todo tomado, muy bien!</div>':
+    '<div class="t">'+(isT&&nx.h<hm?'Pendiente':'Próxima toma')+'</div><div class="n">'+nx.n+'</div><div class="h">'+nx.h+' · '+nx.f+'</div>';
+  $('vasos').innerHTML=Array.from({length:8},(_,i)=>'<button class="vaso'+(i<D.agua?' on':'')+'" data-v="'+i+'" aria-label="Vaso '+(i+1)+'"></button>').join('');
+  $('nauslog').textContent=D.naus.length?'Tomada hoy a las '+D.naus.join(', '):'';
+  $('hDes').value=H().des;$('hCom').value=H().com;$('hCen').value=H().cen;
+  renderSorpresa();renderSemanal();renderAnal();aviso30();renderCal();renderCalAvisos();renderGlu();renderPaseo();renderTels();renderInfs();renderMenu();renderSemana();
+  if(document.activeElement!==$('pNom'))$('pNom').value=st._nombre||'';
+}
+const hmOf=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function aviso30(){
+  const el=$('aviso30');
+  if(key(cur)!==key(today)){el.innerHTML='';return}
+  const n=new Date(),now=n.getHours()*60+n.getMinutes(),D=day(),hh=H(),T=Date.now();
+  const vib=k=>{if(!D[k]){D[k]=1;save();try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}};
+  let out='';
+  if(nueva(key(cur))){
+    for(const r of ['des','com','cen']){const ti=(D.ti||{})[r];if(!ti)continue;const due=ti+9e5,f=Math.ceil((due-T)/6e4);
+      if(f>0){el.innerHTML='<div class="a30 comer"><div class="big">Podrás comer en '+f+' min</div><div>'+COMIDAS[r]+' · a las '+hmOf(due)+'</div><div class="sm">Un cuarto de hora después de la insulina. ¡Buen provecho!</div></div>';return}}
+    for(const r of ['des','com','cen']){if(!D.g[r]||(D.p2||{})[r])continue;const ti=(D.ti||{})[r],eat=ti?ti+9e5:new Date(new Date().setHours(0,0,0,0)).getTime()+toMin(hh[r])*6e4,due=eat+72e5,f=Math.ceil((due-T)/6e4);
+      if(f<=30&&f>-90){el.innerHTML='<div class="a30"><div class="big">'+(f>0?'Medición de las 2 horas en '+f+' min':'Toca medirte: 2 horas después de comer')+'</div><div>'+COMIDAS[r]+' · a las '+hmOf(due)+'</div><div class="sm">Apunta el valor en «Glucosa 2 horas después de comer», debajo de tu insulina.</div></div>';if(f<=0)vib('vibp2_'+r);return}}
+    for(const r of ['des','com','cen']){const meal=toMin(hh[r]);
+      if(now>=meal-25&&now<=meal+10&&!D.g[r]){const falta=(meal-15)-now;
+        el.innerHTML='<div class="a30"><div class="big">'+(falta>0?'Mídete el azúcar en '+falta+' min':'Toca medir el azúcar')+'</div><div>'+COMIDAS[r]+' a las '+hh[r]+' · mídete un cuarto de hora antes</div><div class="sm">Apunta el valor abajo, ponte la insulina que te diga la app y come un cuarto de hora después.</div></div>';if(falta<=0)vib('vib_'+r);return}}
+    el.innerHTML='';return}
+  for(const r of ['des','com','cen']){const ti=(D.ti||{})[r];if(!ti)continue;const g=parseInt(D.g[r],10),R=(D.gr||{})[r]||[],v2=R[0],ti2=(D.ti2||{})[r];
+    if(g>350&&!v2){const due=ti+18e5,f=Math.ceil((due-T)/6e4);
+      out='<div class="a30"><div class="big">'+(f>0?'Nueva medición en '+f+' min':'Toca volver a medirte')+'</div><div>'+COMIDAS[r]+' · a las '+hmOf(due)+'</div><div class="sm">Mídete y apúntalo debajo de la insulina. Todavía no comas.</div></div>';
+      if(f<=0)vib('vib2_'+r);el.innerHTML=out;return}
+    const base=ti2||(g<=350?ti:null);
+    if(base){const due=base+18e5,f=Math.ceil((due-T)/6e4);
+      if(f>-10){out='<div class="a30 comer"><div class="big">'+(f>0?'Podrás comer en '+f+' min':'Ya puedes comer')+'</div><div>'+COMIDAS[r]+' · a las '+hmOf(due)+'</div><div class="sm">Media hora después de la insulina. ¡Buen provecho!</div></div>';el.innerHTML=out;return}}
+  }
+  for(const r of ['des','com','cen']){
+    const meal=toMin(hh[r]),ini=meal-40;
+    if(now>=ini&&now<=meal+10&&!D.g[r]){
+      const falta=(meal-30)-now;
+      out='<div class="a30"><div class="big">'+(falta>0?'Mídete el azúcar en '+falta+' min':'Toca medir el azúcar')+'</div><div>'+COMIDAS[r]+' a las '+hh[r]+' · mídete media hora antes</div><div class="sm">Apunta el valor abajo, ponte la insulina que te diga la app y come media hora después.</div></div>';
+      if(falta<=0)vib('vib_'+r);
+      break;
+    }
+  }
+  el.innerHTML=out;
+}
+setInterval(()=>{if(key(new Date(new Date().setHours(12,0,0,0)))!==key(today)){today.setTime(new Date().setHours(12,0,0,0));cur=new Date(today);render()}else aviso30()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){today.setTime(new Date().setHours(12,0,0,0));cur=new Date(today);render()}});
+const MENS=[{id:'hid',n:'Hidroferol',d:'Vitamina D · 1 ampolla'},{id:'opt',n:'Optovite',d:'Vitamina B12 · 1 inyección'}];
+const mesK=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+function todasCitas(){const fijas=EV.map(e=>({id:'f'+e.d,d:e.d,h:'',t:e.t,s:e.s,r:e.r}));return fijas.concat(st._citas||[]).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h))}
+const hechas=()=>st._hechas||(st._hechas=[]);
+function citaHTML(c,hecha){const d=new Date(c.d+'T12:00');return '<div class="ev'+(c.r?' rit':'')+(hecha?' past':'')+'"><div class="dt"><b>'+d.getDate()+'</b><span>'+DIAS[d.getDay()].slice(0,3)+' · '+MESES[d.getMonth()].slice(0,3)+'</span></div><div><div class="tt">'+esc(c.t)+'</div><div class="sb">'+(c.h?esc(c.h)+' · ':'')+esc(c.s||'')+'</div>'+(hecha?'<button class="mini" data-rec="'+c.id+'">Volver a la lista</button>':'<a class="mini calb" target="_blank" rel="noopener" href="'+gcalCita(c)+'">Añadir a mi calendario</a> <button class="mini" data-hecha="'+c.id+'">✓ Ya fui · quitar de la lista</button>')+'</div></div>'}
+function renderCal(){
+  const mk=mesK(today),M=(st._mes||{})[mk]||{};
+  $('mensual').innerHTML=MENS.map(x=>M[x.id]?'<div class="mes ok"><div><strong>'+x.n+'</strong><span>'+x.d+' · puesto este mes ✓</span></div><button class="mini" data-mes="'+x.id+'">Deshacer</button></div>':
+    '<div class="mes"><div><strong>'+x.n+'</strong><span>'+x.d+' · <b>recuérdalo a principios de '+MESES[today.getMonth()]+'</b></span></div><button class="btn" data-mes="'+x.id+'" style="margin-top:8px">Ya lo he tomado</button></div>').join('');
+  const all=todasCitas(),H=hechas(),pend=all.filter(c=>!H.includes(c.id)),done=all.filter(c=>H.includes(c.id));
+  $('eventos').innerHTML=pend.length?pend.map(c=>citaHTML(c,false)).join(''):'<p class="small">No tienes citas pendientes.</p>';
+  $('verHechas').textContent=done.length?(($('hechas').style.display==='none')?'Ver citas ya hechas ('+done.length+')':'Ocultar citas ya hechas'):'';
+  $('hechas').innerHTML=done.map(c=>citaHTML(c,true)).join('');
+}
+$('v-cal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.hecha){hechas().push(b.dataset.hecha);save();render()}
+  else if(b.dataset.rec){st._hechas=hechas().filter(x=>x!==b.dataset.rec);save();render()}
+  else if(b.dataset.mes){const mk=mesK(today);st._mes=st._mes||{};const M=st._mes[mk]=st._mes[mk]||{};M[b.dataset.mes]=!M[b.dataset.mes];save();render()}
+  else if(b.id==='verHechas'){$('hechas').style.display=$('hechas').style.display==='none'?'block':'none';renderCal()}
+  else if(b.id==='cAdd'){const q=$('cQue').value.trim(),d=$('cDia').value,h=$('cHora').value;
+    if(!q||!d){$('cMsg').textContent='Escribe qué es y el día.';return}
+    st._citas=(st._citas||[]).concat({id:'c'+Date.now(),d:d,h:h,t:q,s:$('cDonde').value.trim()});save();
+    $('cQue').value=$('cDonde').value=$('cHora').value='';$('cDia').value='';$('cMsg').textContent='';render();aviso('Cita guardada. Te saldrá en «Hoy» el día antes y el mismo día. Si quieres que además te avise el móvil, toca «Añadir a mi calendario» en la cita.')}
+});
+function esOlvido(k,h){
+  const tk=key(today);if(k>tk)return false;
+  if(k<tk)return true;
+  const n=new Date();return n.getHours()*60+n.getMinutes()>toMin(h)+90;
+}
+function renderOlv(){
+  const tk=key(today),out=[];
+  for(let i=0;i<14;i++){
+    const d=new Date(today);d.setDate(d.getDate()-i);const k=key(d),D=st[k];
+    if(!D||(k<tk&&!Object.values(D.done||{}).some(Boolean)))continue;
+    const f=tomas(d).filter(m=>!D.done[m.id]&&esOlvido(k,m.h));
+    if(f.length)out.push('<div class="olv"><b>'+(k===tk?'Hoy':DIAS[d.getDay()]+' '+d.getDate())+'</b>'+f.map(m=>'<span>'+m.h+' · '+m.n+'</span>').join('')+'</div>');
+  }
+  $('olv').innerHTML=out.length?out.join(''):'<p class="small">Ninguna toma sin marcar. ¡Muy bien!</p>';
+}
+function renderPesos(){
+  const P=Object.keys(st).filter(k=>/^\d{4}-/.test(k)&&st[k].peso).sort().map(k=>({k,v:parseFloat(String(st[k].peso).replace(',','.'))})).filter(x=>x.v>0);
+  const f1=v=>v.toFixed(1).replace('.',',');
+  $('ptab').innerHTML=P.length?P.slice().reverse().map((x,i,a)=>{const prev=a[i+1],d=prev?x.v-prev.v:null;
+    return '<tr><td>'+fmt(x.k)+'</td><td><b>'+f1(x.v)+' kg</b></td><td>'+(d===null?'—':(d>0?'+':'')+f1(d)+' kg')+'</td></tr>'}).join(''):'<tr><td colspan="3" style="text-align:center;color:var(--soft)">Aún no hay pesos apuntados</td></tr>';
+  const g=$('pesoGraf');if(P.length<2){g.style.display='none';return}g.style.display='block';
+  const W=320,Hh=110,mn=Math.min(...P.map(x=>x.v))-1,mx=Math.max(...P.map(x=>x.v))+1,X=i=>20+i*(W-40)/(P.length-1),Y=v=>Hh-15-(v-mn)/(mx-mn)*(Hh-35);
+  const tot=P[P.length-1].v-P[0].v;
+  g.innerHTML='<div class="small">Desde el '+fmt(P[0].k)+': <b style="color:var(--ink)">'+(tot>0?'+':'')+f1(tot)+' kg</b></div><svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;height:auto;display:block"><polyline fill="none" stroke="var(--goldk)" stroke-width="2.5" points="'+P.map((x,i)=>X(i)+','+Y(x.v)).join(' ')+'"/>'+P.map((x,i)=>'<circle cx="'+X(i)+'" cy="'+Y(x.v)+'" r="4" fill="var(--goldk)"/><text x="'+X(i)+'" y="'+(Y(x.v)-9)+'" text-anchor="middle" font-size="11" fill="var(--ink)">'+f1(x.v)+'</text>').join('')+'</svg>';
+}
+function renderGlu(){
+  renderPesos();
+  renderOlv();
+  const ks=Object.keys(st).filter(k=>st[k].g&&Object.values(st[k].g).some(v=>v)).sort().reverse().slice(0,14);
+  const cell=(v,v2)=>{const n=+v;return v?'<td class="'+(n<70?'lo-g':n>350?'hi-g':'')+'">'+esc(v)+(v2?'<small class="g2"> → '+esc(v2)+'</small>':'')+'</td>':'<td>—</td>'};
+  $('gtab').innerHTML=ks.length?ks.map(k=>{const g=st[k].g,G=st[k].gr||{},P2=st[k].p2||{},cr=r=>(G[r]||[]).map(x=>x.v).join(' → ')+(P2[r]?'2 h: '+P2[r]:''),d=new Date(k+'T12:00');return '<tr><td>'+DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+'</td>'+cell(g.des,cr('des'))+cell(g.com,cr('com'))+cell(g.cen,cr('cen'))+'</tr>'}).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--soft)">Aún no hay glucosas apuntadas</td></tr>';
+}
+function aviso(t){$('mtxt').textContent=t;$('modal').classList.add('on')}
+$('mok').onclick=()=>$('modal').classList.remove('on');
+$('banner').addEventListener('click',e=>{const b=e.target.closest('[data-bol]');if(!b)return;const D0=dOf(b.dataset.ses);D0.bolsa=D0.bolsa||{};D0.bolsa[b.dataset.bol]=!D0.bolsa[b.dataset.bol];save();render()});
+$('lista').addEventListener('click',e=>{const b=e.target.closest('.chk');if(!b)return;const D=day();D.done[b.dataset.id]=!D.done[b.dataset.id];save();render();
+  if(tomas(cur).every(m=>D.done[m.id]))aviso('¡Día completo, Andrés! Hoy no se te ha olvidado nada.')});
+$('lista').addEventListener('click',e=>{const x=e.target.closest('[data-gdel]');if(x){const D=day(),r=x.dataset.gdel;(D.gr[r]||[]).pop();if(D.u2)delete D.u2[r];if(D.ti2)delete D.ti2[r];save();render();return}
+  const p2=e.target.closest('[data-pon2]');if(p2){const D=day(),r=p2.dataset.pon2;D.u2=D.u2||{};D.ti2=D.ti2||{};D.u2[r]=p2.dataset.ud;D.ti2[r]=Date.now();save();render();return}
+  const b=e.target.closest('[data-pon]');if(!b)return;const D=day();D.u[b.dataset.pon]=b.dataset.ud;if(+b.dataset.ud>0){D.ti=D.ti||{};D.ti[b.dataset.pon]=Date.now()}D.done[b.dataset.id]=true;save();render()});
+$('lista').addEventListener('change',e=>{const t=e.target,D=day();if(t.dataset.gn&&t.value.trim()){D.gr=D.gr||{};(D.gr[t.dataset.gn]=D.gr[t.dataset.gn]||[]).push({v:t.value.trim(),t:Date.now()})}
+if(t.dataset.g){D.g[t.dataset.g]=t.value.trim();delete D.u[t.dataset.g];if(D.ti)delete D.ti[t.dataset.g];if(D.gr)delete D.gr[t.dataset.g];if(D.u2)delete D.u2[t.dataset.g];if(D.ti2)delete D.ti2[t.dataset.g];D.done['g'+t.dataset.g]=false}if(t.dataset.u)D.u[t.dataset.u]=t.value.trim();if(t.dataset.p2){D.p2=D.p2||{};D.p2t=D.p2t||{};D.p2[t.dataset.p2]=t.value.trim();D.p2t[t.dataset.p2]=Date.now()}save();render()});
+$('vasos').addEventListener('click',e=>{const b=e.target.closest('.vaso');if(!b)return;const D=day(),i=+b.dataset.v;D.agua=D.agua===i+1?i:i+1;save();render()});
+$('naus').onclick=()=>{const D=day(),n=new Date();
+  const all=Object.keys(st).filter(k=>/^\d{4}-/.test(k)&&(st[k].naus||[]).length).sort().flatMap(k=>st[k].naus.map(h=>new Date(k+'T'+h+':00').getTime())).filter(t=>t<=n.getTime()),last=all.length?Math.max(...all):0;
+  if(last&&n-last<8*36e5&&!$('naus').dataset.ok){$('naus').dataset.ok='1';$('naus').textContent='Ya la he tomado (apuntar igual)';aviso('Tomaste la última a las '+hmOf(last)+'. Entre una y otra tienen que pasar 8 horas: la siguiente, a partir de las '+hmOf(last+8*36e5)+'. Si las náuseas no ceden, avisa a tu médica.');return}
+  delete $('naus').dataset.ok;$('naus').textContent='He tomado una';D.naus.push(String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'));save();render();aviso('Apuntado. Si las náuseas no ceden o vomitas, avisa a tu médica.')};
+document.querySelector('.horas').addEventListener('change',e=>{const t=e.target;if(!t.dataset.h||!t.value)return;st._horas=Object.assign({},st._horas,{[t.dataset.h]:t.value});save();render()});
+$('prev').onclick=()=>{cur.setDate(cur.getDate()-1);render()};
+$('nextd').onclick=()=>{cur.setDate(cur.getDate()+1);render()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+  window.scrollTo(0,0)});
+const TK=()=>key(today);
+const dOf=k=>st[k]||(st[k]={done:{},g:{},u:{},agua:0,naus:[]});
+const fmt=k=>{const d=new Date(k+'T12:00');return DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MESES[d.getMonth()].slice(0,3)};
+const DIA=[['sue','Sueño'],['ani','Ánimo'],['ape','Apetito'],['ene','Energía']];
+let lastP=-1;
+function renderPaseo(){
+  const D=dOf(TK());D.pas=D.pas||[];D.dia=D.dia||{};
+  const ini=st._ini;
+  $('bCrono').textContent=ini?'Terminar paseo':'Empezar paseo';
+  $('bCrono').classList.toggle('stop',!!ini);
+  tickReloj();
+  $('hoyPas').innerHTML=D.pas.map(p=>'<div class="pas"><b>'+p.h+'</b> · '+p.min+' min'+(p.esf?' · '+esc(p.esf):'')+(p.mol&&p.mol.length?' · '+esc(p.mol.join(', ')):'')+'</div>').join('');
+  const P=D.pas[lastP];
+  $('tras').style.display=P?'block':'none';
+  if(P){
+    document.querySelectorAll('#esf button').forEach(b=>b.classList.toggle('on',P.esf===b.dataset.e));
+    document.querySelectorAll('#mol button').forEach(b=>b.classList.toggle('on',P.mol.includes(b.dataset.m)));
+    $('molw').textContent=P.mol.includes('Dolor en el pecho')?'Dolor en el pecho: para, siéntate y '+urg()+'.':(P.mol.includes('Falta de aire')||P.mol.includes('Mareo'))?'Para y descansa. Si no se pasa en unos minutos, avisa a tu médica; si es fuerte, '+urg()+'.':'';
+  }
+  const days=[];let mx=1;
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);const k=key(d),m=((st[k]||{}).pas||[]).reduce((a,p)=>a+p.min,0);mx=Math.max(mx,m);days.push([d,m])}
+  const tot=days.reduce((a,x)=>a+x[1],0);
+  $('semana').innerHTML='<div class="bars">'+days.map(([d,m])=>'<div><b>'+(m||'')+'</b><i style="height:'+(m/mx*85)+'%"></i>'+DIAS[d.getDay()].slice(0,2)+'</div>').join('')+'</div><p class="small" style="margin:10px 0 0">'+tot+' minutos esta semana</p>';
+  $('diario').innerHTML=DIA.map(([c,l])=>'<div class="drow"><span>'+l+'</span><div class="dots">'+[1,2,3,4,5].map(n=>'<button data-c="'+c+'" data-n="'+n+'" class="'+(D.dia[c]===n?'on':'')+'">'+n+'</button>').join('')+'</div></div>').join('');
+  renderSint();
+  document.querySelectorAll('.nota').forEach(t=>{if(document.activeElement!==t)t.value=D.nota||''});
+  document.querySelectorAll('.vit input').forEach(i=>{if(document.activeElement!==i)i.value=D[i.dataset.v]||''});
+  const tp=parseFloat(String(D.temp||'').replace(',','.'));const pk=Object.keys(st).filter(k=>/^\d{4}-/.test(k)&&st[k].peso&&k<=TK()).sort().pop(),pdays=pk?Math.round((new Date(TK()+'T12:00')-new Date(pk+'T12:00'))/864e5):null;
+  $('pesoh').innerHTML=D.peso?'Peso apuntado hoy. El próximo, dentro de una semana.':(pdays===null||pdays>=7?'<b style="color:var(--goldk)">Hoy toca pesarte.</b> ':'')+'El peso, una vez a la semana: en ayunas, después de ir al baño y en la misma báscula.'+(pk&&pdays<7?' Última vez: hace '+pdays+(pdays===1?' día.':' días.'):'');
+  {const t0=new Date(TK()+'T12:00');t0.setDate(t0.getDate()-((t0.getDay()+6)%7));const lun=key(t0);
+   const hecho=Object.keys(st).some(k=>/^\d{4}-/.test(k)&&k>=lun&&k<=TK()&&st[k].peso);const due=!hecho;
+   const bx=$('pesoBox');bx.classList.toggle('due',due);
+   if(due){$('banner').before(bx);bx.style.marginTop='0';bx.style.marginBottom='16px'}else{$('pesoAnc').after(bx);bx.style.marginTop='10px';bx.style.marginBottom='0'}
+   $('pesoTxt').innerHTML=D.peso?'✓ Hoy: <b>'+esc(D.peso)+' kg</b>. El próximo, el lunes que viene.':(due?'<b>'+(new Date(TK()+'T12:00').getDay()===1?'Hoy, lunes, toca pesarte.':'Esta semana aún no te has pesado.')+'</b> En ayunas, después de ir al baño y en la misma báscula.':'Ya te has pesado esta semana'+(pk?' ('+esc(st[pk].peso)+' kg)':'')+'. El próximo, el lunes.');
+   if(document.activeElement!==$('pesoHoy'))$('pesoHoy').value=D.peso||''}
+  $('tempw').textContent=tp>=38?'Fiebre: llama hoy a tu equipo de hematología, aunque te encuentres bien.':'';
+}
+function tickReloj(){const ini=st._ini;const s=ini?Math.floor((Date.now()-ini)/1000):0;$('reloj').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+setInterval(()=>{if(st._ini)tickReloj()},1000);
+function addPaseo(min){const D=dOf(TK());D.pas=D.pas||[];const n=new Date();D.pas.push({h:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),min:min,esf:'',mol:[]});lastP=D.pas.length-1;save();renderPaseo()}
+$('bCrono').onclick=()=>{if(!st._ini){st._ini=Date.now();save();renderPaseo()}else{const m=Math.max(1,Math.round((Date.now()-st._ini)/60000));delete st._ini;addPaseo(m);aviso('¡Muy bien, Andrés! '+m+' minutos de paseo apuntados.')}};
+$('bMan').onclick=()=>{const m=parseInt($('minMan').value,10);if(!(m>0&&m<600))return;$('minMan').value='';addPaseo(m)};
+$('esf').onclick=e=>{const b=e.target.closest('button');if(!b)return;const P=dOf(TK()).pas[lastP];P.esf=b.dataset.e;save();renderPaseo()};
+$('mol').onclick=e=>{const b=e.target.closest('button');if(!b)return;const P=dOf(TK()).pas[lastP],m=b.dataset.m;
+  if(m==='Nada, bien')P.mol=P.mol.includes(m)?[]:[m];else{P.mol=P.mol.filter(x=>x!=='Nada, bien');P.mol=P.mol.includes(m)?P.mol.filter(x=>x!==m):P.mol.concat(m)}save();renderPaseo()};
+$('diario').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=dOf(TK());D.dia=D.dia||{};const n=+b.dataset.n;D.dia[b.dataset.c]=D.dia[b.dataset.c]===n?undefined:n;save();renderPaseo()};
+$('irDudas').onclick=()=>{document.querySelector('nav button[data-v="glu"]').click();const t=document.querySelector('.nota');setTimeout(()=>{t.focus();t.scrollIntoView({block:'center'})},50)};
+document.querySelectorAll('.nota').forEach(t=>t.oninput=e=>{dOf(TK()).nota=e.target.value;save();document.querySelectorAll('.nota').forEach(o=>{if(o!==e.target)o.value=e.target.value})});
+document.querySelectorAll('.vit input').forEach(i=>i.onchange=e=>{dOf(TK())[i.dataset.v]=i.value.trim();save();renderPaseo()});
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.trim()))));
+$('bkMake').onclick=()=>{const t='MIMEDICACION:'+enc(st);$('bkTxt').value=t;$('bkOut').style.display='block';$('bkWa').href='https://wa.me/?text='+encodeURIComponent('Copia de seguridad de Mi medicación ('+fmt(TK())+'):\n'+t);$('bkMsg').textContent=''};
+$('bkCopy').onclick=()=>{const t=$('bkTxt').value;try{navigator.clipboard.writeText(t).then(()=>$('bkMsg').textContent='Copia copiada.',()=>{$('bkTxt').select();$('bkMsg').textContent='Mantén pulsado el texto para copiarlo.'})}catch(e){$('bkTxt').select()}};
+let bkArm=false;
+$('bkLoad').onclick=()=>{let t=$('bkIn').value;const i=t.indexOf('MIMEDICACION:');if(i<0){$('bkMsg').textContent='Eso no parece una copia de Mi medicación.';return}
+  let o;try{o=dec(t.slice(i+13).split(/\s/)[0])}catch(e){$('bkMsg').textContent='La copia está incompleta. Cópiala entera otra vez.';return}
+  if(!bkArm){bkArm=true;$('bkLoad').textContent='Pulsa otra vez: se sustituyen los datos de este móvil';return}
+  st=o;save();bkArm=false;$('bkLoad').textContent='Recuperar';$('bkIn').value='';render();aviso('Copia recuperada. Ya tienes todos tus datos.')};
+
+const SINT=[
+ ['General',['Fiebre o escalofríos*','Sudores por la noche','Mucho cansancio','He perdido peso']],
+ ['Sangrado y piel',['Moratones nuevos*','Sangre en encías o nariz*','Puntitos rojos en la piel*','Heces negras u orina oscura*','Picor o sarpullido']],
+ ['Estómago',['Náuseas','Vómitos','Diarrea','Estreñimiento','Ardor de estómago','Pesadez o dolor en el lado izquierdo de la tripa']],
+ ['Dolores',['Dolor de huesos','Dolor de cabeza','Dolor de articulaciones','Dolor de espalda']],
+ ['Respiración y garganta',['Tos','Falta de aire*','Dolor de garganta','Herida o llaga en la boca']],
+ ['Azúcar y cortisona',['Mucha sed o mucho orinar','Visión borrosa','Piernas hinchadas','Nervioso o me cuesta dormir']],
+ ['Ánimo',['Triste o desanimado','Preocupado o con ansiedad','Bultos nuevos en cuello, axilas o ingles']]
+];
+const RF=new Set(SINT.flatMap(g=>g[1]).filter(x=>x.endsWith('*')).map(x=>x.slice(0,-1)));
+const BUEN='Buen día, nada especial';
+function renderSint(){
+  const D=dOf(TK());D.sint=D.sint||[];
+  $('dolor').innerHTML=[0,2,4,6,8,10].map(n=>'<button data-n="'+n+'" class="'+(D.dolor===n?'on':'')+'">'+n+'</button>').join('');
+  $('sint').innerHTML='<div class="chips"><button data-s="'+BUEN+'" class="'+(D.sint.includes(BUEN)?'on':'')+'">'+BUEN+'</button></div>'+SINT.map(([g,it])=>'<div class="sg">'+g+'</div><div class="chips">'+it.map(x=>{const n=x.replace('*','');return '<button data-s="'+n+'" class="'+(RF.has(n)?'rf ':'')+(D.sint.includes(n)?'on':'')+'">'+n+'</button>'}).join('')+'</div>').join('');
+  const rf=D.sint.filter(x=>RF.has(x));
+  $('sintw').textContent=rf.length?'Has marcado: '+rf.join(', ').toLowerCase()+'. Llama hoy a tu equipo de hematología. Si es fuerte o te falta mucho el aire, '+urg()+'.':(D.sint.includes('Bultos nuevos en cuello, axilas o ingles')?'Coméntalo con tu médica en la próxima visita, o antes si crecen.':'');
+}
+$('dolor').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=dOf(TK()),n=+b.dataset.n;D.dolor=D.dolor===n?undefined:n;save();renderSint()};
+$('sint').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=dOf(TK());D.sint=D.sint||[];const v=b.dataset.s;
+  if(v===BUEN)D.sint=D.sint.includes(BUEN)?[]:[BUEN];else{D.sint=D.sint.filter(x=>x!==BUEN);D.sint=D.sint.includes(v)?D.sint.filter(x=>x!==v):D.sint.concat(v)}save();renderSint()};
+
+let telArm=null;
+const urg=()=>{const u=(st._tels||[]).find(x=>x.u);return 'llama a tu teléfono de urgencias'+(u?' ('+u.t+')':'')};
+function renderTels(){const T=st._tels||[];
+  $('tels').innerHTML=T.length?T.map((t,i)=>'<div class="tel'+(t.u?' urg':'')+'">'+(t.u?'<b class="ulab">Urgencias</b>':'')+'<span>'+esc(t.n)+'<button class="mini" data-tdel="'+i+'" style="display:block;margin-top:4px">'+(telArm===i?'Pulsa otra vez para quitar':'Quitar')+'</button></span><a class="num" href="tel:'+esc(t.t.replace(/[^0-9+]/g,''))+'">'+esc(t.t)+'</a></div>').join(''):'<p class="small">Aún no has guardado ningún teléfono. Añádelos abajo.</p>'}
+$('tAdd').onclick=()=>{const n=$('tN').value.trim(),t=$('tT').value.trim();if(!n||!/[0-9]{3}/.test(t)){$('tMsg').textContent='Escribe el nombre y el número.';return}
+  if($('tU').checked)(st._tels||[]).forEach(x=>x.u=false);st._tels=(st._tels||[]).concat({n:n,t:t,u:$('tU').checked});$('tU').checked=false;save();$('tN').value=$('tT').value='';$('tMsg').textContent='';renderTels()};
+$('tels').addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;const i=+b.dataset.tdel;
+  if(telArm!==i){telArm=i;renderTels();return}st._tels.splice(i,1);telArm=null;save();renderTels()});
+
+const pad=n=>String(n).padStart(2,'0');
+const dstr=(k,hm)=>k.replace(/-/g,'')+(hm?'T'+hm.replace(':','')+'00':'');
+const plus=(k,hm,min)=>{const d=new Date(k+'T'+(hm||'00:00')+':00');d.setMinutes(d.getMinutes()+min);return key(d)+'|'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const DOW=['SU','MO','TU','WE','TH','FR','SA'];
+function gcal(t,k,hm,min,det,rrule){let dates;if(hm){const [k2,h2]=plus(k,hm,min).split('|');dates=dstr(k,hm)+'/'+dstr(k2,h2)}else{const d=new Date(k+'T12:00');d.setDate(d.getDate()+1);dates=dstr(k)+'/'+dstr(key(d))}
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t)+'&dates='+dates+'&ctz=Europe/Madrid'+(det?'&details='+encodeURIComponent(det):'')+(rrule?'&recur='+encodeURIComponent('RRULE:'+rrule):'')}
+const gcalCita=c=>gcal(c.t,c.d,c.h||'',60,(c.s||'')+'\n\nAñadido desde «Mi medicación».');
+function calEventos(){const ref=nueva(TK())?new Date(today):new Date(NEWP+'T12:00'),hoyK=key(ref),out=[],by={},ord=[];
+  tomas(ref).filter(m=>!m.dias).forEach(m=>{if(!by[m.f]){by[m.f]=[];ord.push(m.f)}by[m.f].push(m)});
+  const sep=MED.find(m=>m.dias);
+  ord.forEach(f=>{const L=by[f],h=L.map(m=>m.h).sort()[0],G=L.filter(m=>m.ins),P=L.filter(m=>!m.ins);
+    const t=G.length&&P.length?'Azúcar y pastillas · '+f.toLowerCase():G.length?'Medir el azúcar · '+f.toLowerCase():P.length===1?P[0].n+' · '+f.toLowerCase():'Pastillas · '+f.toLowerCase();
+    const det=(G.length?['• Mídete el azúcar ahora (un cuarto de hora antes de comer) y apúntalo en la app: te dice la insulina. Come un cuarto de hora después.']:[]).concat(P.map(m=>'• '+(m.cal||m.n+' — '+m.d+(m.nt?' ('+m.nt.toLowerCase()+')':''))));
+    if(sep&&f===sep.f)det.push('• Lunes, miércoles y viernes: también '+sep.n+' — '+sep.d+'.');
+    out.push({id:'f'+ord.indexOf(f),t:t,h:h,det:det.join('\n'),rr:'FREQ=DAILY'+(L.every(m=>m.hasta)?';UNTIL='+L[0].hasta:'')})});
+  const hh=H();['des','com','cen'].forEach(r=>out.push({id:'p2'+r,t:'Azúcar 2 horas después · '+COMIDAS[r].toLowerCase(),h:toHM(toMin(hh[r])+120),det:'• Mídete el azúcar 2 horas después de empezar a comer y apúntalo en la app, debajo de tu insulina.',rr:'FREQ=DAILY'}));
+  const d1=new Date(today.getFullYear(),today.getMonth()+1,1,12);
+  out.push({id:'mes',t:MENS.map(x=>x.n).join(' y ')+' · principio de mes',h:'10:00',det:MENS.map(x=>'• '+x.n+' — '+x.d).join('\n'),rr:'FREQ=MONTHLY;BYMONTHDAY=1',k:key(d1)});
+  return out.map(e=>Object.assign({k:hoyK},e))}
+function renderCalAvisos(){const E=calEventos();
+  $('calList').innerHTML=E.map(e=>'<div class="calrow"><div><b>'+e.h+' · '+esc(e.t)+'</b><span>'+esc(e.det.replace(/\n/g,' ').slice(0,120))+(e.det.length>120?'…':'')+'</span><span class="rr">'+(e.rr==='FREQ=DAILY'?'Todos los días':e.rr.includes('UNTIL')?'Cada día hasta el 23 de diciembre':'El día 1 de cada mes')+'</span></div><a class="mini calb" target="_blank" rel="noopener" data-cal="1" href="'+gcal(e.t,e.k,e.h,15,e.det+'\n\nAñadido desde «Mi medicación».',e.rr)+'">Añadir</a></div>').join('')}
+function icsTodo(){const E=calEventos(),now=new Date(),st_=key(now).replace(/-/g,'')+'T'+pad(now.getHours())+pad(now.getMinutes())+'00';
+  const esc2=t=>t.replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KM//Mi medicacion//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  E.forEach(e=>{const [k2,h2]=plus(e.k,e.h,15).split('|');L.push('BEGIN:VEVENT','UID:mimed-'+e.id+'@kikomartinez','DTSTAMP:'+st_,'DTSTART:'+dstr(e.k,e.h),'DTEND:'+dstr(k2,h2),'RRULE:'+e.rr,'SUMMARY:'+esc2(e.t),'DESCRIPTION:'+esc2(e.det),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(e.t),'TRIGGER:PT0M','END:VALARM','END:VEVENT')});
+  todasCitas().filter(c=>!hechas().includes(c.id)&&c.d>=TK()).forEach(c=>{L.push('BEGIN:VEVENT','UID:mimed-cita-'+c.id+'@kikomartinez','DTSTAMP:'+st_);
+    if(c.h){const [k2,h2]=plus(c.d,c.h,60).split('|');L.push('DTSTART:'+dstr(c.d,c.h),'DTEND:'+dstr(k2,h2))}else{const d=new Date(c.d+'T12:00');d.setDate(d.getDate()+1);L.push('DTSTART;VALUE=DATE:'+dstr(c.d),'DTEND;VALUE=DATE:'+dstr(key(d)))}
+    L.push('SUMMARY:'+esc2(c.t),'DESCRIPTION:'+esc2(c.s||''),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(c.t),'TRIGGER:'+(c.h?'-PT2H':'-PT12H'),'END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');return L.join('\r\n')}
+$('calIcs').onclick=()=>{try{const blob=new Blob([icsTodo()],{type:'text/calendar'}),f=new File([blob],'Mi medicacion avisos.ics',{type:'text/calendar'});
+  st._calH=JSON.stringify(H());save();render();
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Avisos de Mi medicación'}).catch(()=>{});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Mi medicacion avisos.ics';document.body.appendChild(a);a.click();a.remove();$('calMsg').textContent='Archivo descargado: ábrelo y elige «Añadir todos».'}catch(e){$('calMsg').textContent='Aquí no se puede descargar. Desde la app instalada en tu móvil sí funciona.'}};
+$('calList').addEventListener('click',e=>{if(e.target.closest('[data-cal]')){st._calH=JSON.stringify(H());save();setTimeout(render,300)}});
+
+const analiticas=()=>ANAL.map(a=>Object.assign({fija:1},a)).concat(st._anal||[]).sort((a,b)=>a.d.localeCompare(b.d));
+const miles=v=>Math.round(v).toLocaleString('es-ES');
+function renderAnal(){const A=analiticas();
+  $('atab').innerHTML=A.length?A.slice().reverse().map((x,i,a)=>{const pr=a[i+1],d=pr?x.p-pr.p:null;return '<tr><td>'+fmt(x.d)+'</td><td><b>'+miles(x.p)+'</b></td><td>'+(d===null?'—':(d>0?'+':'')+miles(d))+(x.fija?'':' <button class="mini" data-adel="'+x.id+'" style="margin:0 0 0 6px;min-height:30px">Quitar</button>')+'</td></tr>'}).join(''):'<tr><td colspan="3">—</td></tr>';
+  const g=$('anGraf');if(A.length<2){g.innerHTML='<div class="small">Cuando haya dos analíticas o más, aquí verás cómo evolucionan tus plaquetas.</div>';return}
+  const W=320,Hh=120,mn=Math.min(0,...A.map(x=>x.p)),mx=Math.max(160000,...A.map(x=>x.p))*1.1,X=i=>24+i*(W-48)/(A.length-1),Y=v=>Hh-18-(v-mn)/(mx-mn)*(Hh-36),y150=Y(150000);
+  g.innerHTML='<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;height:auto;display:block"><line x1="10" x2="'+(W-10)+'" y1="'+y150+'" y2="'+y150+'" stroke="var(--sage)" stroke-dasharray="4 3"/><text x="'+(W-10)+'" y="'+(y150-4)+'" text-anchor="end" font-size="10" fill="var(--sage)">150.000 (normal desde aquí)</text><polyline fill="none" stroke="var(--terra)" stroke-width="2.5" points="'+A.map((x,i)=>X(i)+','+Y(x.p)).join(' ')+'"/>'+A.map((x,i)=>'<circle cx="'+X(i)+'" cy="'+Y(x.p)+'" r="4" fill="var(--terra)"/><text x="'+X(i)+'" y="'+(Y(x.p)-8)+'" text-anchor="middle" font-size="10.5" fill="var(--ink)">'+Math.round(x.p/1000)+'k</text>').join('')+'</svg>';
+}
+$('aAdd').onclick=()=>{const d=$('aDia').value,v=parseInt($('aPlq').value.replace(/\D/g,''),10);if(!d||!(v>0)){$('aMsg').textContent='Pon la fecha y el número de plaquetas.';return}
+  st._anal=(st._anal||[]).concat({id:'a'+Date.now(),d:d,p:v<1000?v*1000:v});save();$('aDia').value=$('aPlq').value='';$('aMsg').textContent='';renderAnal()};
+$('atab').addEventListener('click',e=>{const b=e.target.closest('[data-adel]');if(!b)return;st._anal=(st._anal||[]).filter(x=>x.id!==b.dataset.adel);save();renderAnal()});
+function renderSorpresa(){const el=$('sorpresa');if(st._vistoPlaq||key(cur)!==TK()){el.innerHTML='';return}
+  el.innerHTML='<div class="sorp"><div class="sbig">Buenas noticias, Andrés</div><p>En la consulta del 9 de diciembre tus <b>plaquetas han subido a 80.000</b>. El tratamiento está haciendo su trabajo, y tú también.</p><p>La doctora te va a ir bajando la prednisona poco a poco. La app ya tiene las nuevas dosis de cada día: solo tienes que seguirla como hasta ahora.</p><span>— Kiko</span><button class="btn" id="sorpOk">¡Qué alegría! Seguimos</button></div>';
+  $('sorpOk').onclick=()=>{st._vistoPlaq=1;save();render()}}
+
+function semanaK(k){const d=new Date(k+'T12:00');d.setDate(d.getDate()-d.getDay());return key(d)}
+function renderSemanal(){const el=$('semanal'),ck=key(cur),tk=TK(),dow=cur.getDay();
+  if(dow!==0&&dow!==1){el.innerHTML='';return}
+  const wk=semanaK(ck),hecho=(st._semanal||{})[wk],fut=ck>tk,pas=ck<tk;
+  if(dow===1&&hecho){el.innerHTML='';return}
+  if(pas&&!hecho){el.innerHTML='';return}
+  el.innerHTML='<div class="sem'+(hecho?' ok':'')+'"><div class="sbig">'+(hecho?'✓ Informe enviado':(dow===0?'Hoy toca informe para María José':'Te quedó pendiente el informe de la semana'))+'</div>'+
+    (hecho?'<p>Ya has mandado el resumen de esta semana. ¡Muy bien, Andrés!</p>':'<p>Un toque y le mandas a María José cómo ha ido tu semana: pastillas, azúcar, paseos y cómo te has encontrado.</p>'+
+      (fut?'<div class="small">Así te saldrá ese día. El botón se activa cuando llegue.</div>':'<button class="btn" id="semBtn">Mandar el informe de la semana</button><div class="small" id="semMsg"></div><div class="small" style="margin-top:6px">Se abrirá el menú de compartir: elige <b>WhatsApp</b> y luego <b>María José</b>.</div>'))+'</div>';
+  if(!hecho&&!fut)$('semBtn').onclick=()=>{const prev=rN;rN=7;const t=resumen(),ks=resumen.ks;rN=prev;
+    const I={id:Date.now(),d1:ks[0],d2:ks[ks.length-1],txt:t,sem:1};st._informes=(st._informes||[]).concat(I).slice(-30);save();
+    const done=()=>{st._semanal=Object.assign({},st._semanal,{[wk]:1});save();render()};
+    hacerPdf(I,m=>{const e=$('semMsg');if(e)e.textContent=m},done);
+    if(!window.jspdf){const wa='https://wa.me/?text='+encodeURIComponent(t);$('semMsg').innerHTML='Sin internet no se puede hacer el PDF. <a href="'+wa+'" target="_blank" rel="noopener">Mandarlo como texto por WhatsApp</a>'}};
+}
+let rN=7;
+$('rDias').onclick=e=>{const b=e.target.closest('button');if(!b)return;rN=isNaN(+b.dataset.d)?b.dataset.d:+b.dataset.d;document.querySelectorAll('#rDias button').forEach(x=>x.classList.toggle('on',x===b))};
+function resumen(){
+  const tk=TK(),ks=[];
+  if(rN==='todo'){const f=Object.keys(st).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort()[0]||tk;const d=new Date(f+'T12:00');while(key(d)<=tk){ks.push(key(d));d.setDate(d.getDate()+1)}}
+  else if(rN==='mes'||rN==='ant'){const d=new Date(today.getFullYear(),today.getMonth()-(rN==='ant'?1:0),1,12);const m=d.getMonth();while(d.getMonth()===m&&key(d)<=tk){ks.push(key(d));d.setDate(d.getDate()+1)}}
+  else for(let i=rN-1;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);ks.push(key(d))}
+  const L=['INFORME DE ANDRÉS · del '+fmt(ks[0])+' al '+fmt(ks[ks.length-1]),''];
+  const sec=(t,rows)=>{L.push(t);L.push(...(rows.length?rows:['  Nada que señalar']));L.push('')};
+  sec('MIS DUDAS Y COSAS PARA LA MÉDICA',ks.filter(k=>st[k]&&st[k].nota&&st[k].nota.trim()).map(k=>'  '+fmt(k)+': '+st[k].nota.trim()));
+  sec('TEMPERATURA, TENSIÓN Y PESO',ks.filter(k=>st[k]&&(st[k].temp||st[k].ta1||st[k].peso)).map(k=>{const D=st[k],tp=parseFloat(String(D.temp||'').replace(',','.'));return '  '+fmt(k)+': '+[D.temp?D.temp+' °C'+(tp>=38?' ⚠':''):'',D.ta1?'tensión '+D.ta1+'/'+(D.ta2||'—'):'',D.peso?'peso '+D.peso+' kg':''].filter(Boolean).join(' · ')}));
+  sec('TOMAS SIN MARCAR',ks.filter(k=>st[k]&&(k===tk||Object.values(st[k].done||{}).some(Boolean))).map(k=>{const d=new Date(k+'T12:00');const f=tomas(d).filter(m=>!st[k].done[m.id]&&esOlvido(k,m.h));return f.length?'  '+fmt(k)+': '+f.map(m=>m.n+' ('+m.h+')').join(', '):''}).filter(Boolean));
+  sec('GLUCOSAS antes de desayuno / comida / cena (mg/dl)',ks.filter(k=>st[k]&&st[k].g&&Object.values(st[k].g).some(v=>v)).map(k=>{const g=st[k].g,u=st[k].u||{},G=st[k].gr||{};const c=r=>(g[r]||'—')+(u[r]?' ['+u[r]+' u]':'')+((G[r]||[]).length?' → recontrol '+G[r].map(x=>x.v+' ('+hmOf(x.t)+')').join(' → ')+((st[k].u2||{})[r]?' ['+st[k].u2[r]+' u]':''):'')+((st[k].p2||{})[r]?' → 2 h después: '+st[k].p2[r]:'');return '  '+fmt(k)+': '+c('des')+' / '+c('com')+' / '+c('cen')}));
+  let tot=0,nd=0;
+  const pr=ks.filter(k=>st[k]&&(st[k].pas||[]).length).map(k=>{nd++;return '  '+fmt(k)+': '+st[k].pas.map(p=>{tot+=p.min;return p.min+' min'+(p.esf?' ('+p.esf.toLowerCase()+')':'')+(p.mol.length&&p.mol[0]!=='Nada, bien'?' · notó: '+p.mol.join(', ').toLowerCase():'')}).join(' + ')});
+  if(pr.length)pr.push('  Total: '+tot+' min en '+nd+(nd===1?' día':' días'));
+  sec('PASEOS',pr);
+  sec('DIARIO (1 mal · 5 muy bien)',ks.filter(k=>st[k]&&st[k].dia&&Object.values(st[k].dia).some(v=>v)).map(k=>'  '+fmt(k)+': '+DIA.map(([c,l])=>l.toLowerCase()+' '+(st[k].dia[c]||'—')).join(' · ')));
+  sec('SÍNTOMAS Y DOLOR (0-10)',ks.filter(k=>st[k]&&((st[k].sint||[]).length||st[k].dolor!=null)).map(k=>{const D=st[k],r=(D.sint||[]).filter(x=>RF.has(x));return '  '+fmt(k)+': '+(D.dolor!=null?'dolor '+D.dolor+'/10':'')+((D.sint||[]).length?(D.dolor!=null?' · ':'')+D.sint.join(', ').toLowerCase():'')+(r.length?'  ⚠':'')}));
+  sec('NÁUSEAS (metoclopramida)',ks.filter(k=>st[k]&&(st[k].naus||[]).length).map(k=>'  '+fmt(k)+': '+st[k].naus.join(', ')));
+  L.push('Registro personal hecho con «Mi medicación». No sustituye la historia clínica.');
+  resumen.ks=ks;
+  return L.join('\n');
+}
+let curInf=null,infArm=null;
+function verInf(I){curInf=I;$('resTxt').value=I.txt;$('resBox').style.display='block';$('bShare').href='https://wa.me/?text='+encodeURIComponent(I.txt);$('resMsg').textContent=''}
+function renderInfs(){const A=(st._informes||[]).slice().reverse();
+  $('infs').innerHTML=A.length?A.map(I=>'<div class="inf"><div><b>Del '+fmt(I.d1)+' al '+fmt(I.d2)+'</b><span>Preparado el '+fmt(key(new Date(I.id)))+' a las '+hmOf(I.id)+'</span></div><div class="infb"><button class="mini" data-iv="'+I.id+'">Ver</button><button class="mini" data-ip="'+I.id+'">PDF</button><button class="mini" data-ix="'+I.id+'">'+(infArm===I.id?'¿Borrar? Pulsa otra vez':'Borrar')+'</button></div></div>').join(''):'<p class="small">Aún no has preparado ningún informe.</p>'}
+$('infs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const A=st._informes||[];
+  const f=id=>A.find(x=>x.id===+id);
+  if(b.dataset.iv){verInf(f(b.dataset.iv));$('resBox').scrollIntoView({block:'center'})}
+  else if(b.dataset.ip)hacerPdf(f(b.dataset.ip));
+  else if(b.dataset.ix){const id=+b.dataset.ix;if(infArm!==id){infArm=id;renderInfs();return}st._informes=A.filter(x=>x.id!==id);infArm=null;save();renderInfs()}});
+const pdfTxt=t=>t.replace(/→/g,'>').replace(/⚠/g,'(!)').replace(/[“”]/g,'"').replace(/≥/g,'>=').replace(/[^\x00-\xFF—–…«»·°ºª€]/g,'');
+function rangoKs(d1,d2){const out=[],d=new Date(d1+'T12:00');while(key(d)<=d2){out.push(key(d));d.setDate(d.getDate()+1)}return out}
+function hacerPdf(I,mf,onOk){
+  const msg=mf||(t=>{$('resMsg').textContent=t});
+  if(!I){msg('Primero prepara el informe.');return}
+  if(!window.jspdf||!window.jspdf.jsPDF.API.autoTable){msg('No se ha podido preparar el PDF. Comprueba que tienes internet y vuelve a intentarlo.');return}
+  const T=pdfTxt,ks=rangoKs(I.d1,I.d2),tk=TK(),S=k=>st[k]||{};
+  const INK=[26,18,8],GOLD=[196,168,74],GOLDK=[138,114,36],CREAM=[247,241,230],SOFT=[120,106,84],TERRA=[178,90,51],SAGE=[95,138,100];
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=16;
+  const fl=k=>{const d=new Date(k+'T12:00');return DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+'/'+(d.getMonth()+1)};
+  const larga=k=>{const d=new Date(k+'T12:00');return d.getDate()+' '+MESES[d.getMonth()].slice(0,3)+' '+d.getFullYear()};
+  // ---- datos
+  const act=ks.filter(k=>st[k]&&(k===tk||Object.values(S(k).done||{}).some(Boolean)));
+  let due=0,ok=0;const olv=[];
+  act.forEach(k=>{const d=new Date(k+'T12:00'),f=[];tomas(d).forEach(m=>{const hecho=S(k).done[m.id];if(hecho||esOlvido(k,m.h)){due++;if(hecho)ok++;else f.push(m.n+' ('+m.h+')')}});if(f.length)olv.push([fl(k),f.join(', ')])});
+  const gl=[];let hi=0;const glRows=[];
+  ks.forEach(k=>{const g=S(k).g||{},u=S(k).u||{},G=S(k).gr||{};if(!Object.values(g).some(v=>v))return;
+    glRows.push([fl(k)].concat(['des','com','cen'].map(r=>{if(!g[r])return '—';const n=+g[r];gl.push(n);if(n>200)hi++;
+      return g[r]+(u[r]&&u[r]!=='0'?'  ·  '+u[r]+' u':'')+((G[r]||[]).length?'\nrecontrol: '+G[r].map(x=>x.v).join(', ')+((st[k].u2||{})[r]?' · '+st[k].u2[r]+' u':''):'')+((S(k).p2||{})[r]?'\n2 h después: '+S(k).p2[r]:'')})))});
+  const gm=gl.length?Math.round(gl.reduce((a,b)=>a+b,0)/gl.length):null;
+  const vit=ks.filter(k=>S(k).temp||S(k).ta1||S(k).peso).map(k=>{const D=S(k),tp=parseFloat(String(D.temp||'').replace(',','.'));return [fl(k),D.temp?D.temp+' °C'+(tp>=38?'  (fiebre)':''):'—',D.ta1?D.ta1+'/'+(D.ta2||'—')+' mmHg':'—',D.peso?D.peso+' kg':'—']});
+  const temps=ks.map(k=>parseFloat(String(S(k).temp||'').replace(',','.'))).filter(x=>x>0),tmax=temps.length?Math.max(...temps):null,dfieb=temps.filter(x=>x>=38).length;
+  const sin=ks.filter(k=>(S(k).sint||[]).length||S(k).dolor!=null).map(k=>{const D=S(k),al=(D.sint||[]).filter(x=>RF.has(x));return [fl(k),D.dolor!=null?D.dolor+'/10':'—',(D.sint||[]).join(', ')+(al.length?'  [ALARMA]':'')]});
+  let pmin=0,pdias=0;
+  const bien=ks.filter(k=>(S(k).pas||[]).length||(S(k).dia&&Object.values(S(k).dia).some(v=>v))).map(k=>{const D=S(k),P=D.pas||[],m=P.reduce((a,p)=>a+p.min,0);if(m){pmin+=m;pdias++}
+    const mol=[...new Set(P.flatMap(p=>p.mol||[]).filter(x=>x!=='Nada, bien'))];const di=D.dia||{};
+    return [fl(k),m?m+' min'+(P.some(p=>p.esf)?' ('+P.map(p=>p.esf).filter(Boolean).join(', ').toLowerCase()+')':''):'—',mol.join(', ')||'—'].concat(['sue','ani','ape','ene'].map(c=>di[c]?String(di[c]):'—'))});
+  const dud=ks.filter(k=>S(k).nota&&S(k).nota.trim()).map(k=>[fl(k),S(k).nota.trim()]);
+  const nau=ks.filter(k=>(S(k).naus||[]).length).map(k=>[fl(k),S(k).naus.length+(S(k).naus.length===1?' toma, a las ':' tomas, a las ')+S(k).naus.join(', ')]);
+  // ---- cabecera
+  doc.setFillColor(...INK);doc.rect(0,0,W,30,'F');doc.setFillColor(...GOLD);doc.rect(0,30,W,1.2,'F');
+  doc.setDrawColor(...GOLD);doc.setLineWidth(0.6);doc.circle(M+9,15,8.5,'S');
+  doc.setFont('times','bold');doc.setFontSize(12);doc.setTextColor(...GOLD);doc.text('KM',M+9,16.6,{align:'center'});
+  doc.setFontSize(20);doc.setTextColor(243,234,216);doc.text('Informe de seguimiento',M+23,14);
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(203,191,159);doc.text('Registro domiciliario del paciente para su equipo médico',M+23,21);
+  // nota al especialista
+  let y=39;const nota='Este informe recoge lo que el paciente ha ido anotando en su día a día durante el periodo indicado: medicación, glucemias, constantes, síntomas y actividad. Su único propósito es servirle de apoyo y ofrecerle una lectura más cercana de cómo se ha encontrado entre consulta y consulta. En todo momento prevalecen su criterio profesional y las indicaciones médicas. Gracias por su atención y por su cuidado.';
+  doc.setFont('times','italic');doc.setFontSize(10.5);const nl=doc.splitTextToSize(T(nota),W-2*M-10);
+  doc.setFillColor(...GOLD);doc.rect(M,y-1,1.2,nl.length*4.6+7.5,'F');
+  doc.setFont('times','bold');doc.setFontSize(10.5);doc.setTextColor(...GOLDK);doc.text(T('A la atención del profesional sanitario'),M+5,y+3);
+  doc.setFont('times','italic');doc.setTextColor(...INK);doc.text(nl,M+5,y+8.5,{lineHeightFactor:1.25});
+  y+=nl.length*4.6+14;
+  // ficha
+doc.setFillColor(...CREAM);doc.roundedRect(M,y,W-2*M,17,2,2,'F');
+  const ficha=[['PACIENTE',st._nombre||'Andrés'],['PERIODO',fl(I.d1)+' – '+fl(I.d2)],['DÍAS CON REGISTRO',String(ks.filter(k=>st[k]).length)+' de '+ks.length],['FECHA DEL INFORME',larga(key(new Date(I.id)))]];
+  const cw=(W-2*M)/4;ficha.forEach(([l,v],i)=>{const x=M+5+i*cw;doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...GOLDK);doc.text(T(l),x,y+6.5);doc.setFontSize(10.5);doc.setTextColor(...INK);doc.text(T(v),x,y+12.5,{maxWidth:cw-6})});
+  // KPIs
+  y+=24;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...GOLDK);doc.text('RESUMEN DEL PERIODO',M,y);y+=3;
+  const kp=[['Tomas marcadas',due?Math.round(ok/due*100)+' %':'—',due?ok+' de '+due+' tomas':'sin datos'],
+    ['Glucosa media',gm?gm+' mg/dl':'—',gl.length?gl.length+' lecturas · '+hi+' > 200':'sin lecturas'],
+    ['Temperatura máx.',tmax?String(tmax).replace('.',',')+' °C':'—',temps.length?(dfieb?dfieb+' día(s) con fiebre':'sin fiebre'):'sin registros'],
+    ['Paseo',pmin?pmin+' min':'—',pdias?'en '+pdias+' día(s)':'sin registros']];
+  const kw=(W-2*M-9)/4;kp.forEach(([l,v,sb],i)=>{const x=M+i*(kw+3);doc.setDrawColor(225,214,190);doc.setLineWidth(0.3);doc.setFillColor(255,255,255);doc.roundedRect(x,y,kw,21,2,2,'FD');
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text(T(l),x+4,y+5.5);
+    doc.setFont('times','bold');doc.setFontSize(16);const warn=(i===1&&gm>200)||(i===2&&dfieb);doc.setTextColor(...(warn?TERRA:INK));doc.text(T(v),x+4,y+13);
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text(T(sb),x+4,y+18)});
+  y+=29;
+  // ---- secciones
+  let n=0;const head=t=>{if(y>255){doc.addPage();y=20}n++;doc.setFillColor(...GOLD);doc.rect(M,y-4.2,1.4,6,'F');doc.setFont('times','bold');doc.setFontSize(13.5);doc.setTextColor(...INK);doc.text(T(n+'. '+t),M+4,y);y+=3.5};
+  const vacio=t=>{doc.setFont('helvetica','italic');doc.setFontSize(9.5);doc.setTextColor(...SOFT);doc.text(T(t||'Sin registros en este periodo.'),M+4,y+3.5);y+=11};
+  const tabla=(hd,rows,opts={})=>{doc.autoTable(Object.assign({startY:y,head:[hd.map(T)],body:rows.map(r=>r.map(c=>T(String(c)))),margin:{left:M,right:M,bottom:18},theme:'grid',
+    styles:{font:'helvetica',fontSize:9,cellPadding:2.2,textColor:INK,lineColor:[225,214,190],lineWidth:0.2,valign:'middle'},
+    headStyles:{fillColor:INK,textColor:[243,234,216],fontStyle:'bold',fontSize:8.5},alternateRowStyles:{fillColor:[251,248,242]},columnStyles:{0:{cellWidth:20,fontStyle:'bold'}},
+    didParseCell:d=>{if(d.section==='body'&&/(fiebre|ALARMA)/.test(d.cell.raw))d.cell.styles.textColor=TERRA;if(d.section==='body'&&opts.glu&&d.column.index>0){const v=parseInt(d.cell.raw,10);if(v>200)d.cell.styles.textColor=TERRA;if(v&&v<70)d.cell.styles.textColor=[61,116,184]}}},opts.o||{}));y=doc.lastAutoTable.finalY+9};
+  head('Dudas y comentarios del paciente');dud.length?tabla(['Fecha','Lo que quiere comentar'],dud):vacio('No ha anotado dudas en este periodo.');
+  head('Glucemias antes de las comidas y 2 h después (mg/dl)');
+  if(glRows.length){tabla(['Fecha','Desayuno','Comida','Cena'],glRows,{glu:1});doc.setFont('helvetica','italic');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text(T('u = unidades de insulina Lispro según su pauta. «Recontrol»: con más de 350, nueva medición a la media hora según su pauta.'),M,y-4.5);y+=4}else vacio();
+  head('Temperatura, tensión arterial y peso');vit.length?tabla(['Fecha','Temperatura','Tensión','Peso'],vit):vacio();
+  {const A=analiticas().filter(x=>x.d<=I.d2);head('Analíticas: plaquetas');
+   A.length?tabla(['Fecha','Plaquetas','Cambio'],A.map((x,i)=>[fl(x.d),miles(x.p)+' /µL',i?((x.p-A[i-1].p>0?'+':'')+miles(x.p-A[i-1].p)):'—'])):vacio('Sin analíticas anotadas.')}
+  head('Cumplimiento de la medicación');olv.length?tabla(['Fecha','Tomas no marcadas'],olv):vacio(due?'Todas las tomas registradas como hechas.':'Sin registros en este periodo.');
+  head('Síntomas y dolor');sin.length?tabla(['Fecha','Dolor','Síntomas anotados'],sin,{o:{columnStyles:{0:{cellWidth:20,fontStyle:'bold'},1:{cellWidth:16,halign:'center'}}}}):vacio();
+  head('Actividad y bienestar');bien.length?tabla(['Fecha','Paseo','Molestias','Sueño','Ánimo','Apetito','Energía'],bien,{o:{columnStyles:{0:{cellWidth:20,fontStyle:'bold'},3:{halign:'center',cellWidth:14},4:{halign:'center',cellWidth:14},5:{halign:'center',cellWidth:15},6:{halign:'center',cellWidth:15}}}}):vacio();
+  if(bien.length){doc.setFont('helvetica','italic');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text(T('Escala de bienestar: 1 = mal · 5 = muy bien.'),M,y-4.5);y+=4}
+  head('Náuseas (metoclopramida)');nau.length?tabla(['Fecha','Tomas'],nau):vacio('Sin náuseas anotadas.');
+  // ---- gráficas
+  const chart=(x,yy,w,h,tit,sub,labels,series,o)=>{
+    doc.setFont('times','bold');doc.setFontSize(12);doc.setTextColor(...INK);doc.text(T(tit),x,yy);
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text(T(sub),x,yy+4.5);
+    const all=series.flatMap(se=>se.vals).filter(v=>v!=null).concat(o.ref?[o.ref.v]:[]);
+    let lo=o.min!=null?Math.min(o.min,...all):Math.min(...all),hi=o.max!=null?Math.max(o.max,...all):Math.max(...all);const st_=o.step;lo=Math.floor(lo/st_)*st_;hi=Math.ceil(hi/st_)*st_;if(hi===lo)hi=lo+st_;
+    const px=x+12,py=yy+9,pw=w-14,ph=h-17,Y=v=>py+ph-(v-lo)/(hi-lo)*ph,nL=labels.length,X=i=>px+(nL===1?pw/2:pw*(i+0.5)/nL);
+    doc.setFillColor(251,248,242);doc.rect(px,py,pw,ph,'F');
+    const nt=Math.round((hi-lo)/st_),every=Math.ceil(nt/5);
+    for(let i=0;i<=nt;i+=every){const v=lo+i*st_;doc.setDrawColor(230,221,200);doc.setLineWidth(0.15);doc.line(px,Y(v),px+pw,Y(v));
+      doc.setFontSize(7);doc.setTextColor(...SOFT);doc.text(T(String(o.fmt?o.fmt(v):v)),px-1.5,Y(v)+1,{align:'right'})}
+    if(o.ref){doc.setDrawColor(...TERRA);doc.setLineWidth(0.4);doc.setLineDashPattern([1.2,1],0);doc.line(px,Y(o.ref.v),px+pw,Y(o.ref.v));doc.setLineDashPattern([],0);
+      doc.setFontSize(7);doc.setTextColor(...TERRA);doc.text(T(o.ref.l),px+pw-1,Y(o.ref.v)-1.2,{align:'right'})}
+    const ev=Math.ceil(nL/14);labels.forEach((l,i)=>{if(i%ev)return;doc.setFontSize(6.8);doc.setTextColor(...SOFT);doc.text(l,X(i),py+ph+4,{align:'center'})});
+    series.forEach(se=>{doc.setDrawColor(...se.c);doc.setFillColor(...se.c);
+      if(o.bar){const bw=Math.min(8,pw/nL*0.6);se.vals.forEach((v,i)=>{if(v==null)return;doc.setFillColor(...se.c);doc.rect(X(i)-bw/2,Y(v),bw,py+ph-Y(v),'F');doc.setFontSize(6.5);doc.setTextColor(...INK);doc.text(String(v),X(i),Y(v)-1,{align:'center'})});return}
+      doc.setLineWidth(0.7);let pv=null;se.vals.forEach((v,i)=>{if(v==null){if(!o.join)pv=null;return}doc.setDrawColor(...se.c);doc.setFillColor(...se.c);if(pv)doc.line(pv[0],pv[1],X(i),Y(v));doc.circle(X(i),Y(v),0.9,'F');pv=[X(i),Y(v)]})});
+    if(series.length>1){let lx=x+w;[...series].reverse().forEach(se=>{doc.setFontSize(7.5);const tw=doc.getTextWidth(se.n);lx-=tw+8;doc.setFillColor(...se.c);doc.circle(lx+1.5,yy-1,1.3,'F');doc.setTextColor(...INK);doc.text(T(se.n),lx+4,yy)})}
+  };
+  const lab=ks.map(k=>{const d=new Date(k+'T12:00');return d.getDate()+'/'+(d.getMonth()+1)});
+  const gs=r=>ks.map(k=>{const v=parseInt((S(k).g||{})[r],10);return v>0?v:null});
+  const ts=ks.map(k=>{const v=parseFloat(String(S(k).temp||'').replace(',','.'));return v>0?v:null});
+  const ps=ks.map(k=>{const m=(S(k).pas||[]).reduce((a,p)=>a+p.min,0);return m||null});
+  const hayG=gl.length,hayT=ts.some(v=>v),hayP=ps.some(v=>v);
+  const num=f=>ks.map(k=>{const v=parseFloat(String(f(S(k))||'').replace(',','.'));return v>0?v:null});
+  const ta1=num(D=>D.ta1),ta2=num(D=>D.ta2),pes=num(D=>D.peso),ene=num(D=>(D.dia||{}).ene),dol=ks.map(k=>S(k).dolor!=null?S(k).dolor:null);
+  const hayA=ta1.some(v=>v),hayW=pes.some(v=>v),hayE=ene.some(v=>v),hayD=dol.some(v=>v!=null);
+  const fit=h=>{if(y+h>278){doc.addPage();y=22}};
+  if(hayG||hayT||hayP||hayA||hayW||hayE||hayD){doc.addPage();y=20;head('Evolución en gráficas');y+=6;
+    if(hayG){fit(72);chart(M,y,W-2*M,72,'Glucemia antes de las comidas','mg/dl · línea discontinua: 200 (referencia). Objetivo de su médica: 80–130',lab,
+      [{n:'Desayuno',c:GOLD,vals:gs('des')},{n:'Comida',c:SAGE,vals:gs('com')},{n:'Cena',c:[61,116,184],vals:gs('cen')}],{step:50,min:100,ref:{v:200,l:'200'}});y+=82}
+    if(hayT){fit(58);chart(M,y,W-2*M,58,'Temperatura','°C · línea discontinua: 38 °C (fiebre)',lab,[{n:'Temperatura',c:TERRA,vals:ts}],{step:0.5,min:36,ref:{v:38,l:'38 °C'},fmt:v=>String(v).replace('.',',')});y+=68}
+    if(hayA){fit(62);chart(M,y,W-2*M,62,'Tensión arterial','mmHg · la cortisona puede subirla',lab,[{n:'Alta (sistólica)',c:TERRA,vals:ta1},{n:'Baja (diastólica)',c:[61,116,184],vals:ta2}],{step:20,min:60,join:1});y+=72}
+    if(hayW){fit(58);chart(M,y,W-2*M,58,'Peso','kg · una vez por semana',lab,[{n:'Peso',c:INK,vals:pes}],{step:2,join:1,fmt:v=>String(v).replace('.',',')});y+=68}
+    if(hayE||hayD){fit(58);const hw=(W-2*M-8)/2;
+      if(hayE)chart(M,y,hw,58,'Energía','1 = muy poca · 5 = mucha',lab,[{n:'Energía',c:GOLD,vals:ene}],{step:1,min:1,max:5,join:1});
+      if(hayD)chart(hayE?M+hw+8:M,y,hw,58,'Dolor','0 = nada · 10 = el peor imaginable',lab,[{n:'Dolor',c:TERRA,vals:dol}],{step:2,min:0,max:10,join:1});y+=68}
+    if(hayP){fit(58);chart(M,y,W-2*M,58,'Minutos de paseo al día','Suma de los paseos de cada día',lab,[{n:'Paseo',c:SAGE,vals:ps}],{step:10,min:0,bar:1});y+=68}
+  }
+  // ---- pie
+  const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);doc.setDrawColor(...GOLD);doc.setLineWidth(0.3);doc.line(M,283,W-M,283);
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);
+    doc.text(T('Datos anotados por el propio paciente en «Mi medicación». No sustituye la historia clínica ni el criterio médico.'),M,287);
+    doc.setFont('helvetica','bold');doc.setTextColor(...GOLDK);doc.text(T('Kiko Martínez · Terapeuta Integral y Coach'),M,291);
+    doc.setFont('helvetica','normal');doc.setTextColor(...SOFT);doc.text('Página '+i+' de '+np,W-M,291,{align:'right'})}
+  const name='Informe Andres '+I.d1+' a '+I.d2+'.pdf';
+  try{const blob=doc.output('blob'),file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Informe de seguimiento',text:'Informe de la semana de Andrés'}).then(()=>{msg('PDF listo.');onOk&&onOk()},()=>{})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();msg('PDF descargado. Ábrelo y compártelo por WhatsApp.');onOk&&onOk()}}
+  catch(e){msg('Aquí no se puede descargar. Desde la app instalada en tu móvil sí funciona.')}
+}
+$('verPesos').onclick=()=>{document.querySelector('nav button[data-v="glu"]').click();setTimeout(()=>$('misPesos').scrollIntoView({block:'start'}),60)};
+$('pesoOk').onclick=()=>{const v=$('pesoHoy').value.trim().replace(/\s*kg/i,'');if(!(parseFloat(v.replace(',','.'))>20))return;dOf(TK()).peso=v;save();render()};
+$('pNom').onchange=e=>{st._nombre=e.target.value.trim();save()};
+$('bPdf').onclick=()=>hacerPdf(curInf);
+$('bRes').onclick=()=>{const t=resumen(),ks=resumen.ks,I={id:Date.now(),d1:ks[0],d2:ks[ks.length-1],txt:t};st._informes=(st._informes||[]).concat(I).slice(-30);save();renderInfs();verInf(I);return;$('resTxt').value=t;$('resBox').style.display='block';$('bShare').href='https://wa.me/?text='+encodeURIComponent(t);$('resMsg').textContent=''};
+$('bCopy').onclick=()=>{const t=$('resTxt').value;const ok=()=>{$('resMsg').textContent='Copiado. Pégalo en WhatsApp o en un correo.'};
+  try{navigator.clipboard.writeText(t).then(ok,()=>{$('resTxt').select();try{document.execCommand('copy');ok()}catch(e){$('resMsg').textContent='Mantén pulsado el texto para copiarlo.'}})}catch(e){$('resTxt').select();$('resMsg').textContent='Mantén pulsado el texto para copiarlo.'}};
+$('bShare').addEventListener('click',e=>{if(navigator.share){e.preventDefault();navigator.share({title:'Resumen de Andrés',text:$('resTxt').value}).catch(()=>{})}});
+
+render();
+try{if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js')}catch(e){}
+}
+</script>
+</body>
+</html>
